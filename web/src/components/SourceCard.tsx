@@ -11,7 +11,7 @@ export function SourceCard({ source, busy, onToggle, onRemove }: { source: Sourc
         <span className="pill pill-outline">{ko.provider[source.provider] ?? source.provider}</span>
         <span className="source-label">{source.label}</span>
         <span className={`pill ${pill}`}>{statusText}</span>
-        <span className="pill pill-gray">{source.kind === 'default' ? ko.sources.defaultSource : ko.sources.customSource}</span>
+        <span className="pill pill-gray">{source.kind === 'default' ? ko.sources.defaultSource : source.kind === 'upload' ? ko.sources.uploadSource : ko.sources.customSource}</span>
       </div>
       <div className="mono small">{source.path}</div>
       {source.note && source.exists && source.sessionCount === 0 && <div className="muted small">{source.note}</div>}
@@ -20,7 +20,7 @@ export function SourceCard({ source, busy, onToggle, onRemove }: { source: Sourc
           {ko.common.lastActivity} {fmtDate(source.lastModified)}
         </div>
       )}
-      <div className="source-actions">
+      {source.kind !== 'upload' && <div className="source-actions">
         <label className="switch">
           <input type="checkbox" checked={source.enabled} disabled={busy} onChange={(e) => onToggle(e.target.checked)} />
           <span>{source.enabled ? ko.sources.enabled : ko.sources.disabled}</span>
@@ -30,7 +30,7 @@ export function SourceCard({ source, busy, onToggle, onRemove }: { source: Sourc
             {ko.sources.remove}
           </button>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

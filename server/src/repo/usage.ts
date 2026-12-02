@@ -301,7 +301,7 @@ export class UsageGuideService {
     if (page) {
       if (catalog && catalog.revision !== page.revision) staleReasons.push('분석한 뒤 레포 위키가 업데이트되었습니다');
       const hashes = new Map(page.read.map((r) => [r.path, r.hash]));
-      const current = await Promise.all([...hashes].slice(0, 40).map(async ([file, hash]) => ((await readRepoText(project.rootPath, file))?.hash !== hash ? file : null)));
+      const current = await Promise.all([...hashes].slice(0, 40).map(async ([file, hash]) => ((await readRepoText(this.opts.index.repoRoot(project), file))?.hash !== hash ? file : null)));
       const changed = current.filter((file): file is string => !!file);
       if (changed.length) staleReasons.push(`분석한 뒤 바뀐 파일 ${changed.length}개: ${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ' 외' : ''}`);
     }
@@ -321,7 +321,7 @@ export class UsageGuideService {
   /** 처음 보내는 질문 계획 요청을 보여 준다. 이후 단계의 질문은 AI 가 답을 보고 정한다. */
   async preview(project: Project, level: ReaderLevel, allowed: Allowed): Promise<RepoUsagePreview> {
     const catalog = await this.prepare(project, level);
-    const m = await collectUsageMaterials({ root: project.rootPath, projectName: project.name, files: catalog.files, features: catalog.features });
+    const m = await collectUsageMaterials({ root: this.opts.index.repoRoot(project), projectName: project.name, files: catalog.files, features: catalog.features });
     const system = withReader(USAGE_PLAN_PROMPT, level);
     const user = usagePlanInput(m);
     const gate = await this.opts.repo.gate(allowed);
@@ -344,7 +344,7 @@ export class UsageGuideService {
       const checkAbort = () => { if (signal.aborted) throw new LlmError('cancelled', '작업이 취소되었습니다'); };
       const cancelled = (err: unknown) => signal.aborted || (err instanceof LlmError && err.kind === 'cancelled');
       const endReading = beginActivity('reading', 'local');
-      const m = await collectUsageMaterials({ root: project.rootPath, projectName: project.name, files: catalog.files, features: catalog.features }).finally(endReading);
+      const m = await collectUsageMaterials({ root: this.opts.index.repoRoot(project), projectName: project.name, files: catalog.files, features: catalog.features }).finally(endReading);
       const warnings: string[] = [];
       const answered: RepoFeatureQuestion[] = [];
       const perRound = REPO_USAGE_LIMITS.questionsPerRound;

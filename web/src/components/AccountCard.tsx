@@ -10,9 +10,10 @@ export function AccountCard({ account }: { account: Account }) {
       <div className="card-head">
         <span className="card-title">{account.username}</span>
         {account.isCurrent && <span className="pill pill-blue">{ko.accounts.current}</span>}
+        {account.kind === 'upload' && <span className="pill pill-blue">{ko.upload.pill}</span>}
         <span className={`pill ${ok ? 'pill-green' : 'pill-gray'}`}>{ko.readable[account.readable]}</span>
       </div>
-      <div className="mono muted">{account.homePath || '-'}</div>
+      {account.kind === 'upload' ? <div className="muted small">{ko.upload.accountNote}</div> : <div className="mono muted">{account.homePath || '-'}</div>}
       {ok ? (
         <div className="card-meta">
           <span>

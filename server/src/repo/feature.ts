@@ -373,7 +373,7 @@ export class FeatureAnalysisService {
     const staleReasons: string[] = [];
     if (page) {
       const hashes = new Map(page.read.map((r) => [r.path, r.hash]));
-      const current = await Promise.all([...hashes].slice(0, 30).map(async ([file, hash]) => ((await readRepoText(project.rootPath, file))?.hash !== hash ? file : null)));
+      const current = await Promise.all([...hashes].slice(0, 30).map(async ([file, hash]) => ((await readRepoText(this.opts.index.repoRoot(project), file))?.hash !== hash ? file : null)));
       const changed = current.filter((file): file is string => !!file);
       if (changed.length) staleReasons.push(`분석한 뒤 바뀐 파일 ${changed.length}개: ${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ' 외' : ''}`);
     }
@@ -381,7 +381,7 @@ export class FeatureAnalysisService {
     const unavailable = !feature ? '지금 레포 위키의 주요 기능 목록에 없는 기능입니다. 레포 위키를 업데이트하면 다시 분석할 수 있습니다.'
       : !gate.ok ? gate.reason : !catalog?.files.length ? '레포 위키의 재료가 없습니다. 레포 위키를 업데이트해 주세요.' : undefined;
     const active = this.jobs.findActive(FeatureAnalysisService.jobKey(project.id, featureId, level));
-    return { feature, page: page ? await withPromptText(project.rootPath, page) : null, stale: staleReasons.length > 0, staleReasons, ...(unavailable ? { unavailable } : {}), ...(active ? { jobId: active.id } : {}), limits: REPO_FEATURE_LIMITS };
+    return { feature, page: page ? await withPromptText(this.opts.index.repoRoot(project), page) : null, stale: staleReasons.length > 0, staleReasons, ...(unavailable ? { unavailable } : {}), ...(active ? { jobId: active.id } : {}), limits: REPO_FEATURE_LIMITS };
   }
 
   private async sessions(project: Project, feature: RepoFeature): Promise<FeatureMaterials['sessions']> {
@@ -410,7 +410,7 @@ export class FeatureAnalysisService {
   /** 처음 보내는 질문 계획 요청을 보여 준다. 이후 단계의 질문은 AI 가 답을 보고 정한다. */
   async preview(project: Project, featureId: string, level: ReaderLevel, allowed: Allowed): Promise<RepoFeaturePreview> {
     const { catalog, feature } = await this.prepare(project, featureId, level);
-    const m = await collectFeatureMaterials({ root: project.rootPath, feature, files: catalog.files, sessions: await this.sessions(project, feature) });
+    const m = await collectFeatureMaterials({ root: this.opts.index.repoRoot(project), feature, files: catalog.files, sessions: await this.sessions(project, feature) });
     const system = withReader(FEATURE_PLAN_PROMPT, level);
     const user = featurePlanInput(m);
     const gate = await this.opts.repo.gate(allowed);
@@ -434,7 +434,7 @@ export class FeatureAnalysisService {
       const checkAbort = () => { if (signal.aborted) throw new LlmError('cancelled', '작업이 취소되었습니다'); };
       const cancelled = (err: unknown) => signal.aborted || (err instanceof LlmError && err.kind === 'cancelled');
       const endReading = beginActivity('reading', 'local');
-      const m = await collectFeatureMaterials({ root: project.rootPath, feature, files: catalog.files, sessions }).finally(endReading);
+      const m = await collectFeatureMaterials({ root: this.opts.index.repoRoot(project), feature, files: catalog.files, sessions }).finally(endReading);
       const warnings: string[] = [];
       const answered: RepoFeatureQuestion[] = [];
       let rounds = 0, dropped = 0;

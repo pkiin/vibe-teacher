@@ -139,7 +139,7 @@ async function setup() {
   const paths = resolvePaths(path.join(tmp, 'state'));
   const store = new ConfigStore(paths); await store.load();
   const storage = new WikiStorage(paths.home);
-  const index = { getProjectIds: (id: string) => [id], getSessions: () => [], getSummary: () => undefined, loadSession: async () => null } as unknown as SessionIndex;
+  const index = { getProjectIds: (id: string) => [id], repoRoot: (p: { rootPath: string }) => p.rootPath, getSessions: () => [], getSummary: () => undefined, loadSession: async () => null } as unknown as SessionIndex;
   const enrich = new EnrichService({ store, paths, providerOverride: provider });
   const repoService = new RepoWikiService({ storage, store, index, analysis: new AnalysisService(), wiki: { current: async () => null } as unknown as WikiService, enrich });
   const features = new FeatureAnalysisService({ storage, store, index, enrich, repo: repoService });

@@ -10,6 +10,14 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
 insert into public.vt_documents values ('11111111-1111-4111-8111-111111111111', 'onboarding', '{"stage":"idea"}');
 insert into public.vt_events(user_id, key, value) values ('11111111-1111-4111-8111-111111111111', 'events', '{"id":"synthetic"}');
+-- 사용 현황 집계용 합성 활동: 질문 1, 푼 문제 1, 시각이 깨진 열람 1, 접한 개념 2, 분석한 세션 1
+insert into public.vt_documents values
+  ('11111111-1111-4111-8111-111111111111', 'learners/synthetic/concepts.json', '{"auth":{},"rls":{}}'),
+  ('11111111-1111-4111-8111-111111111111', 'projects/synthetic/sessions/s1.json', '{}');
+insert into public.vt_events(user_id, key, value) values
+  ('11111111-1111-4111-8111-111111111111', 'learners/synthetic/events.jsonl', jsonb_build_object('kind', 'question', 'at', now())),
+  ('11111111-1111-4111-8111-111111111111', 'learners/synthetic/events.jsonl', jsonb_build_object('kind', 'response', 'status', 'answered', 'grade', 'incorrect', 'reason', 'synthetic-private-answer', 'at', now())),
+  ('11111111-1111-4111-8111-111111111111', 'learners/synthetic/events.jsonl', '{"kind":"exposure","at":"not-a-date"}');
 do $$ begin
   if (select count(*) from public.vt_members) <> 1 then raise exception 'FAIL: 회원 읽기 격리'; end if;
   begin
@@ -51,6 +59,15 @@ do $$ begin
     update public.vt_ai_runs set status = 'error';
     raise exception 'FAIL: AI 실행 기록 수정';
   exception when insufficient_privilege then null; end;
+  -- 사용 현황은 관리자만 부르고, 집계 보조 함수는 회원이 직접 부르지 못한다.
+  begin
+    perform public.vt_admin_usage(30, 'UTC');
+    raise exception 'FAIL: 비관리자 사용 현황 조회';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.vt_usage_time('2026-01-01');
+    raise exception 'FAIL: 집계 보조 함수 실행';
+  exception when insufficient_privilege then null; end;
 end $$;
 select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
 do $$ begin
@@ -65,9 +82,24 @@ do $$ begin
     if sqlerrm <> '이미 연결된 계정입니다' then raise; end if;
   end;
 end $$;
+-- 관리자의 사용 현황: 횟수·날짜만 돌려주고 답·정오답·AI 결과물은 넣지 않는다. 표의 RLS는 그대로다.
+do $$ declare usage jsonb; alice jsonb; bob jsonb; begin
+  usage := public.vt_admin_usage(7, 'Asia/Seoul');
+  select m into alice from jsonb_array_elements(usage->'members') m where m->>'email' = 'alice@example.test';
+  select m into bob from jsonb_array_elements(usage->'members') m where m->>'email' = 'bob@example.test';
+  if jsonb_array_length(usage->'members') <> 2 or (usage->>'days')::int <> 7 or usage->>'timeZone' <> 'Asia/Seoul' then raise exception 'FAIL: 사용 현황 범위'; end if;
+  if (alice->>'questions')::int <> 1 or (alice->>'quizzes')::int <> 1 or (alice->>'views')::int <> 0 then raise exception 'FAIL: 사용 현황 학습 활동'; end if;
+  if (alice->'runs'->>'practice_question')::int <> 1 or (alice->>'aiCalls')::int <> 1 or (alice->>'costUsd')::numeric <> 0.0001 then raise exception 'FAIL: 사용 현황 AI 작업'; end if;
+  if (alice->>'activeDays')::int <> 1 or (alice->'perDay'->>(usage->>'to'))::int <> 3 or alice->>'lastActiveAt' is null then raise exception 'FAIL: 사용 현황 활동한 날'; end if;
+  if (alice->>'savedConcepts')::int <> 2 or (alice->>'savedSessions')::int <> 1 or (alice->>'savedRepoWikis')::int <> 0 then raise exception 'FAIL: 사용 현황 저장한 결과물'; end if;
+  if (bob->>'activeDays')::int <> 0 or bob->'perDay' <> '{}'::jsonb or bob->>'lastActiveAt' is not null then raise exception 'FAIL: 활동 없는 회원'; end if;
+  if usage::text ~ 'correctOption|synthetic-private-answer|incorrect|synthetic/|s1\.json' then raise exception 'FAIL: 사용 현황에 내용 노출'; end if;
+  if (public.vt_admin_usage(100000, 'no/such-zone')->>'days')::int <> 366 or public.vt_admin_usage(null, null)->>'timeZone' <> 'UTC' then raise exception 'FAIL: 사용 현황 입력 보정'; end if;
+  if (select count(*) from public.vt_events) <> 0 then raise exception 'FAIL: 사용 현황 뒤 관리자 타인 원장 조회'; end if;
+end $$;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
 do $$ begin
   if not (select approved from public.vt_members) then raise exception 'FAIL: 승인 반영'; end if;
 end $$;
 rollback;
-select 'PASS: 회원·승인·RLS·쓰기 잠금·AI 호출 기록';
+select 'PASS: 회원·승인·RLS·쓰기 잠금·AI 호출 기록·관리자 사용 현황';

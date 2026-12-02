@@ -53,6 +53,17 @@ export const ServerSchema = z.object({
   port: z.number().int().positive().default(3318),
 });
 
+/** 직접 올리는 기록과 저장소 주소 연결. 크기는 MB */
+export const UploadsSchema = z.object({
+  enabled: z.boolean().default(true),
+  /** 파일 하나의 최대 크기 */
+  maxFileMb: z.number().positive().max(1024).default(64),
+  /** 한 사람이 올려 둘 수 있는 기록의 합계 */
+  maxTotalMb: z.number().positive().max(102_400).default(500),
+  /** 연결한 저장소 하나에서 풀어 둘 파일의 합계 */
+  maxRepoMb: z.number().positive().max(10_240).default(150),
+});
+
 export const ConfigSchema = z.object({
   version: z.literal(1).default(1),
   scan: ScanSchema.default({ mode: 'current', homes: [], homeRoots: ['/home'] }),
@@ -72,6 +83,7 @@ export const ConfigSchema = z.object({
   server: ServerSchema.default({ host: '127.0.0.1', port: 3318 }),
   auth: AuthSchema.default({ mode: 'none', admins: [], sessionTtlHours: 24 * 7, enrichFor: 'admins' }),
   wiki: WikiSchema.default({ briefTokenBudget: 900, maxPrerequisiteDepth: 2, maxPrerequisitesPerBundle: 4, maxOptionalQuestions: 2, suggestQuestions: true }),
+  uploads: UploadsSchema.default({ enabled: true, maxFileMb: 64, maxTotalMb: 500, maxRepoMb: 150 }),
 });
 
 export type AppConfig = z.infer<typeof ConfigSchema>;

@@ -52,6 +52,7 @@ export function sourcesRoutes(deps: AppDeps): Hono<AppEnv> {
     if (!parsed.success) throw new HttpError(400, 'bad_request', '잘못된 요청입니다');
     const existing = deps.index.getSource(id);
     if (!existing) throw notFound('소스');
+    if (existing.kind === 'upload') throw new HttpError(400, 'bad_request', '올린 기록은 소스 설정에서 바꾸지 않습니다. 올린 사람이 기록 올리기 화면에서 지울 수 있습니다');
     await deps.store.update((cfg) => {
       if (existing.kind === 'custom') {
         const s = cfg.sources.find((x) => x.id === id);

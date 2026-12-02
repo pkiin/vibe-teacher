@@ -17,14 +17,18 @@ export function ProjectsPage() {
       <h1>
         {account.data?.username ?? ''} <span className="muted h-sub">{ko.projects.title}</span>
       </h1>
-      <p className="muted">
-        {ko.projects.subtitle} <span className="mono">{account.data?.homePath}</span>
-      </p>
+      {account.data?.kind === 'upload' ? (
+        <p className="muted">{ko.upload.accountNote} <Link to="/upload">{ko.nav.upload}</Link></p>
+      ) : (
+        <p className="muted">
+          {ko.projects.subtitle} <span className="mono">{account.data?.homePath}</span>
+        </p>
+      )}
       {projects.loading && <Loading />}
       {projects.error && <ErrorBox error={projects.error} onRetry={projects.reload} />}
       {projects.data && projects.data.length === 0 && (
         <Notice kind="warn">
-          {ko.projects.empty} <Link to="/sources">{ko.nav.sources}</Link>
+          {ko.projects.empty} {account.data?.kind === 'upload' ? <Link to="/upload">{ko.nav.upload}</Link> : <Link to="/sources">{ko.nav.sources}</Link>}
         </Notice>
       )}
       {projects.data && projects.data.length > 0 && (
@@ -45,7 +49,8 @@ export function ProjectsPage() {
                   <Link to={`/projects/${p.id}`} className="session-title">
                     {p.name}
                   </Link>
-                  {!p.exists && <span className="pill pill-gray">{ko.projects.folderMissing}</span>}
+                  {p.origin === 'upload' ? <span className={`pill ${p.repo ? 'pill-green' : 'pill-yellow'}`}>{p.repo ? ko.upload.repo.linked : ko.upload.repo.need}</span>
+                    : !p.exists && <span className="pill pill-gray">{ko.projects.folderMissing}</span>}
                 </td>
                 <td className="mono small">{p.rootPath}</td>
                 <td>

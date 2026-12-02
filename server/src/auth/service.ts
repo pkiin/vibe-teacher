@@ -12,6 +12,7 @@ import { PEER_UID_HEADER, readPeerUid, trustedPeerUid } from '../lib/peer';
 import { COOKIE_NAME, CookieSigner, loadOrCreateSecret } from './cookie';
 import { readLoginToken, tokenHash } from './token-file';
 import type { SupabaseAuth } from './supabase';
+import { uploadAccountId, uploadOwnerKey } from '../upload/owner';
 
 export interface AuthUser {
   username: string;
@@ -101,15 +102,26 @@ export class AuthService {
     return { ok: false, reason: 'AI 분석은 관리자만 실행할 수 있습니다' };
   }
 
-  /** 사용자가 볼 수 있는 계정 id 집합 ('all' 은 전체) */
+  /** 사용자가 볼 수 있는 계정 id 집합 ('all' 은 전체). 본인이 올린 기록 계정은 실행 방식과 관계없이 본인에게만 더한다 */
   allowedAccountIds(user: AuthUser): Set<string> | 'all' {
+    const own = uploadAccountId(uploadOwnerKey(user));
     if (user.cloud) {
       // Windows 는 로그인 이름과 C:\Users\<폴더> 이름이 다를 수 있으므로 앱을 실행한 사용자의 현재 홈도 본인 계정으로 본다.
-      if (this.cloud?.config.deployment === 'local') return new Set(user.cloud.localOwner ? this.opts.index.getAccounts().filter((a) => a.isCurrent || a.username === this.serviceUser).map((a) => a.id) : []);
-      return new Set(user.cloud.accountIds);
+      if (this.cloud?.config.deployment === 'local') return new Set([...(user.cloud.localOwner ? this.opts.index.getAccounts().filter((a) => a.isCurrent || a.username === this.serviceUser).map((a) => a.id) : []), own]);
+      // 회원 표에 다른 사람의 올린 기록 계정이 연결되어 있어도 열어 주지 않는다
+      const others = new Set(this.opts.index.getAccounts().filter((a) => a.kind === 'upload').map((a) => a.id));
+      return new Set([...user.cloud.accountIds.filter((id) => !others.has(id)), own]);
     }
     if (user.isAdmin) return 'all';
-    return new Set(this.opts.index.getAccounts().filter((a) => a.username === user.username).map((a) => a.id));
+    // 올린 기록 계정의 표시 이름은 사용자 이름과 같을 수 없지만, 이름이 아니라 종류로 한 번 더 거른다
+    return new Set([...this.opts.index.getAccounts().filter((a) => a.kind !== 'upload' && a.username === user.username).map((a) => a.id), own]);
+  }
+
+  /** 기록을 올리고 저장소를 연결할 수 있는지. 공용 서버의 디스크를 쓰므로 회원 모드는 AI 사용과 같은 승인을 따른다 */
+  canUpload(user: AuthUser): { ok: boolean; reason?: string } {
+    if (!this.opts.store.get().uploads.enabled) return { ok: false, reason: '이 서버에서는 기록 올리기를 쓰지 않아요' };
+    if (user.cloud && !user.cloud.approved && !user.cloud.localOwner) return { ok: false, reason: '관리자 승인 후 기록을 올릴 수 있어요' };
+    return { ok: true };
   }
 
   canAccessAccount(user: AuthUser, accountId: string): boolean {

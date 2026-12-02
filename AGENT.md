@@ -34,11 +34,13 @@ OpenRouter 키는 관리자가 제공한 키가 있으면 사용하고, 제공�
 | 로그인·권한·바인딩 규칙 | [로그인](docs/authentication.md), [서버 운영](docs/deployment.md)의 해당 절 |
 | `scripts/grant-read-acl.sh` | [서버 운영](docs/deployment.md)의 "다중 계정 운영" 명령 블록 |
 | Supabase 마이그레이션·표 추가 (`supabase/migrations/`) | [로그인](docs/authentication.md)의 "Supabase 최초 설정", [AI 호출 기록](docs/ai.md), [Supabase 저장 분석](docs/supabase-storage.md)의 해당 표 |
+| 관리자 사용 현황 (`vt_admin_usage`, `server/src/cloud/admin-usage.ts`, `shared/src/admin.ts`, `web/src/pages/AdminUsagePage.tsx`) | [서버 운영](docs/deployment.md)의 "회원 사용 현황 (관리자)", 돌려주는 항목이 바뀌면 [로그인](docs/authentication.md)의 권한 설명. 사용 방법 탭(`guide.ts`)에는 쓰지 않는다 |
 | npm 스크립트 추가·변경 | [개발 서버 관리](docs/development.md)의 실행·검사 명령. 첫 실행에 영향이 있으면 README "빠른 시작"도 갱신 |
 | 디렉터리 구조 변경 | [개발 서버 관리](docs/development.md)의 "프로젝트 구조", 이 문서의 구조 |
 | 사용자 눈에 보이는 새 기능 | [주요 기능](docs/features.md)의 해당 절, 앱의 사용 방법 탭(`web/src/i18n/guide.ts`). 프로젝트 소개가 바뀌면 README 요약도 갱신 |
 | 버튼·탭·화면 문구의 추가·이름 변경·동작 변경 | 사용 방법 탭(`web/src/i18n/guide.ts`)의 해당 절 |
 | Windows 설치 묶음 (`scripts/package.ts`·`release-lib.ts`·`zip.ts`, `server/src/config/layout.ts`, 묶음의 실행 안내 글) | [Windows 설치 묶음](docs/windows.md), [개발자 가이드](docs/development.md)의 "Windows 설치 묶음 만들기", `.env.release.example` |
+| 직접 올리는 기록·저장소 주소 연결·zip 올리기 (`server/src/upload/`, `routes/uploads.ts`, 설정 `uploads`, `shared/src/upload.ts`·`zip.ts`, `web/src/lib/zip.ts`) | [주요 기능](docs/features.md)의 "기록 올리기와 저장소 연결", [서버 운영](docs/deployment.md)의 "올린 기록과 연결한 저장소", [설정](docs/configuration.md)의 "설정 파일"(`uploads`)·"읽는 위치", 사용 방법 탭(`guide.ts`의 `upload` 절). 저장 위치가 바뀌면 [AI와 데이터 저장](docs/ai.md)과 README 소개도 갱신 |
 | 화면에서 저장하는 OpenRouter 키 (`llm/key-store.ts`, `/api/settings/openrouter-key`) | [설정](docs/configuration.md)의 "화면에서 저장한 OpenRouter 키", [AI와 데이터 저장](docs/ai.md), README 빠른 시작의 키 안내 |
 
 README에 쓰지 않는 것: 내부 구현 세부, 작업 로그, 변경 이력(그건 커밋 메시지에), 실제 사용자명·경로·토큰. 내부 작업 규칙은 이 문서에 두며 사용자 문서에 실제 비밀값을 넣지 않습니다.
@@ -52,6 +54,9 @@ npm workspaces 모노레포:
 
 ```
 shared/            도메인 타입, API DTO, LLM 출력 스키마 (zod). server 와 web 이 모두 @vibe-teacher/shared 로 import
+                   upload.ts(올리기 DTO, parseRepoUrl: 저장소 주소 검사, REPO_TOKEN_PATTERN·repoTokenHost: 비공개 저장소 액세스 토큰 형식 검사, uploadCandidate: 브라우저가 올릴 파일 고르기, UPLOAD_LOCATIONS: 도구별 기록 폴더)
+                   zip.ts(zip 목록 읽기: readZipEntries·zipEntryRange. 의존성 없이 서버의 파일과 브라우저의 Blob 이 함께 쓴다. 압축 풀기와 푼 크기 상한은 부르는 쪽)
+                   admin.ts(관리자 사용 현황 DTO: AdminUsageReport·MemberUsage, 고를 수 있는 기간 ADMIN_USAGE_DAYS, usageDates)
 server/            Hono API (tsx 로 직접 실행, 빌드 단계 없음)
   src/adapters/    도구별 기록 파서. 도구마다 index(어댑터) · paths(기본 경로) · records(원본 레코드 타입) · parse(정규화)
   src/index/       계정 탐색, 소스, 세션 인덱스, 인덱스 디스크 캐시
@@ -59,12 +64,15 @@ server/            Hono API (tsx 로 직접 실행, 빌드 단계 없음)
   src/llm/         AI: key-store(노트북 설치에서 화면으로 저장한 OpenRouter 키, 0600 파일, 셸·.env 우선) · digest(전송용 요약 + 비밀값 마스킹) · gate(AI 문장을 쓸 수 있는지와 못 쓰는 사유) · reader(읽는 사람 수준별 문체 지침, withReader) · claude-cli · openai-compat(OpenRouter 전용, fetch) · concepts(개념 ID·링크 검사) · models(모델 목록) · select(제공자 선택) · credentials(로컬 개인 키·공용 서버 UUID별 키 선택) · log(AI 호출·작업 기록 형식, withAiRun) · jobs · cache
   src/auth/        홈 디렉터리 토큰 로그인·Supabase 이메일 회원가입/로그인·HttpOnly 세션 갱신, 쿠키, 미들웨어
   src/cloud/       공개 Supabase 설정·사용자 토큰 Data API, RLS 문서/추가 전용 원장 저장소, 사용자별 서비스·작업 큐, ai-log(vt_ai_calls·vt_ai_runs 추가 전용 AI 호출 기록)
+                   · admin-usage(관리자 사용 현황: vt_admin_usage RPC 호출, 응답 형식 검사, 날짜별 활동을 기간 길이 배열로 펴기. 라우트는 routes/start.ts 의 GET /api/members/usage)
   src/config/      설정 스키마(zod)·저장소·환경변수/CLI 인자 · layout(저장소 실행과 Windows 묶음 실행의 .env·화면 위치)
   src/routes/      API 라우트. 공통 의존성과 HttpError 는 routes/deps.ts
   src/lib/         fsx(안전한 파일 IO) · jsonl · shell(셸 명령 파서) · text · hash
                    · concurrent(순서를 보존하는 동시 IO 상한) · progress(AsyncLocalStorage로 작업별 실제 IO·AI 단계 추적)
                    · peer(loopback 연결을 연 OS 계정 uid를 /proc/net/tcp에서 찾기, web/vite.config.ts 프록시도 사용)
                    · open-url(묶음 실행에서 127.0.0.1 앱 주소만 기본 브라우저로 열기, 이미 실행 중인지 확인)
+                   · tar(명령 실행 없이 tar 스트림 읽기: ustar·pax·GNU 긴 이름, 링크·장치는 내용을 넘기지 않음)
+                   · path-style(기록에 남은 경로를 기록한 컴퓨터의 형식으로 다루기: pathStyle·recordedRoot·recordedName)
   src/wiki/        프로젝트 위키: build(AI 입력 snapshot) · validate(출처 검사·격리) · plan(설명 계획) · graph(선행관계) · catalog · service
   src/learner/     내 이해 정보(사용자 전체): reducer(원장 → 개념 상태) · service(원장 쓰기, revision 충돌, 예전 프로젝트별 원장 병합)
                    · knowledge(AI 개념이 나온 곳·명시적 이해 증거) · knowledge-service(내 세션 모으기·캐시)
@@ -78,11 +86,17 @@ server/            Hono API (tsx 로 직접 실행, 빌드 단계 없음)
   src/help/        도움 패널 질문: answer(대상별 근거 고르기·프롬프트·답 검사) · service(개인 기록·작업)
   src/memory/      개인 장기 기억: search(원장 사건의 검색 표현·한국어 키워드 검색) · service(권한 범위별 조회·POST 후 자동 색인) · mem0(PostgreSQL pgvector·OpenRouter 추출/임베딩) · database(Supabase 우선 설정·비공개 스키마·연결 검사) · supermemory(선택적 클라우드 어댑터)
   src/storage/     <home>/wiki 저장소 (경로 검사, 키별 직렬화, JSONL 원장)
+  src/upload/      사용자가 올린 기록과 주소로 받아 왔거나 zip 으로 올린 저장소 코드 (<home>/uploads): owner(주인 키 → 계정 id·폴더 이름) · detect(내용으로 도구 판별, 어댑터 폴더 구조 안의 자리)
+                   · store(임시 파일 → 판별 → 제자리, 용량 한도, 삭제, 저장소 연결 기록) · repo-fetch(저장소 압축 파일을 node:https 로 받아 안전하게 풀기, 비공개 저장소는 액세스 토큰을 처음 요청한 호스트에만 보냄, safeRepoParts·writeRepoFile 은 zip 풀기와 함께 씀)
+                   · repo-zip(사용자가 올린 코드 zip 을 node:zlib 로 풀기: 맨 위 폴더 한 겹 벗기기, 같은 상한·경로 규칙)
   test/            vitest 테스트와 합성 픽스처
 web/               Vite + React 19 + react-router UI (한국어)
   test/           화면 렌더링 검사 (vitest, Node 환경에서 서버 렌더링)
   src/i18n/ko.ts   화면 문자열 모음
   src/i18n/guide.ts 사용 방법 탭 내용(화면별 버튼 이름 → 하는 일 → 쓰면 좋은 때, 처음 순서, 자주 묻는 질문). 버튼 이름은 ko 값을 참조
+  src/pages/UploadPage.tsx 기록 올리기 (/upload, me.canUpload 일 때 메뉴에 보임): 도구별 기록 폴더 안내 → 폴더·파일·zip 고르기 → 목록 확인 → 올리기 → 올려 둔 용량·모두 지우기. 고른 파일 추리기는 lib/upload.ts, 직접 고른 zip 을 브라우저에서 풀어 목록으로 바꾸는 것은 lib/zip.ts(expandZips, 올릴 때 하나씩 풂)
+  src/components/RepoLinkPanel.tsx      올린 기록 프로젝트의 저장소 연결·다시 받기·연결 끊기, 주소 대신 코드 zip 올리기 (올린 본인에게만, pages/SessionsPage.tsx 위쪽)
+  src/pages/AdminUsagePage.tsx 관리자 사용 현황 (/admin/usage, Supabase 관리자에게만 메뉴에 보임): 기간 고르기 → 숫자 타일 → 날짜별 활동한 회원·기능별 AI 작업 차트 → 회원별 표(정렬, 활동 띠, 자세히). 집계 계산은 lib/admin-usage.ts, 차트는 components/UsageCharts.tsx(의존성 없는 HTML·CSS 막대, 말풍선·방향키·표로 보기). 회원 고르기(관리자 제외, 회원별 넣기·빼기)는 받은 집계를 화면에서 거르고(filterMembers) 브라우저 localStorage 에만 기억한다
   src/pages/GuidePage.tsx  사용 방법 탭 (/guide, 위쪽 메뉴의 시작하기 바로 옆·시작 안내 아래 링크). 보는 사람에게 보이는 항목만(guideViewer·visibleGuide) 골라 components/GuideView.tsx 로 그린다
   src/components/SessionUnderstand.tsx  "세션 (대화 기록) 분석" 문서 (작업 요약 → 작업 설명 → 개념 → 내 지식 + 도움 패널, 보안 점검 절은 지금 숨김). 고정 주소 /sessions/:sessionKey/analysis, 예전 탭 주소도 유지 (pages/SessionPage.tsx)
   src/components/SessionAnalysisTree.tsx 저장된 분석 문서·하위 절의 트리. wiki/documents.ts와 /api/projects/:id/session-analyses가 원문·AI 호출 없이 저장된 결과만 모은다
@@ -106,7 +120,7 @@ docs/              configuration.md(환경변수·기록 경로·설정) · deve
                    deployment.md(서버 운영·SSH·ACL) · authentication.md(로그인·회원 관리)
                    features.md(주요 기능) · ai.md(AI·데이터 저장·기존 mem0) · supabase-storage.md(저장 분석)
 compose.yaml       프로젝트 전용 PostgreSQL + pgvector, loopback 바인딩과 이름 있는 볼륨
-supabase/migrations/ 회원·관리자 승인·본인 데이터 RLS·기기 간 쓰기 잠금 SQL, AI 호출 기록 표 (관리자가 순서대로 1회 적용, scripts/setup-accounts.ts 의 MIGRATIONS 목록)
+supabase/migrations/ 회원·관리자 승인·본인 데이터 RLS·기기 간 쓰기 잠금 SQL, AI 호출 기록 표, 관리자 사용 현황 집계 함수 (관리자가 순서대로 1회 적용, scripts/setup-accounts.ts 의 MIGRATIONS 목록)
 ```
 
 ## 4. 명령어
@@ -117,7 +131,7 @@ supabase/migrations/ 회원·관리자 승인·본인 데이터 RLS·기기 간 
 npm install
 npm run memory:db                   # 로컬 PostgreSQL + pgvector 준비 (.env에 접속 설정 생성)
 npm run memory:check                # 설정된 Supabase·PostgreSQL 접속과 합성 쓰기·검색 검사 (AI 호출 없음)
-npm run accounts:setup              # 관리자: 같은 프로젝트의 Supabase 회원·승인·RLS·AI 호출 기록 스키마 준비 (없는 표만)
+npm run accounts:setup              # 관리자: 같은 프로젝트의 Supabase 회원·승인·RLS·AI 호출 기록·사용 현황 함수 준비 (없는 표·함수만)
 npm run cloud:inspect               # 관리자: Supabase 행 수·RLS·누적 읽기·쓰기 확인 (읽기 전용)
 npm run dev                         # API :3318 + 웹 :3317 (웹의 /api 는 API 로 프록시)
 npm run dev:server                  # API 만
@@ -132,20 +146,25 @@ npx vitest run -t "codex adapter"              # 이름으로 골라 실행
 
 개발 중 설정·캐시를 실제 홈과 분리하려면 `npm run dev -- --home /tmp/vt-dev` 처럼 `--home` 을 씁니다.
 
-개발 기본 포트는 웹 `3317`, API `3318`입니다. 변경 시 `scripts/dev.mjs`·`web/vite.config.ts`·설정 스키마·`.env.example`·README를 함께 맞춥니다. `mem0ai/oss`는 `server/package.json`에 고정한 `mem0ai` `3.3.1`을 사용하며 1.x로 낮추지 않습니다.
+개발 기본 포트는 웹 `3317`, API `3318`입니다. 변경 시 `scripts/dev.mjs`·`web/vite.config.ts`·설정 스키마·`.env.example`·README를 함께 맞춥니다. `mem0ai/oss`는 `server/package.json`에 고정한 `mem0ai` `3.3.1`을 사용하며 1.x로 낮추지 않습니다. `npm audit fix --force`는 실행하지 않습니다: `mem0ai` 안의 zod 3 권고를 없애려고 `mem0ai`를 `/oss`가 없는 `1.0.39`로 낮춰 typecheck와 테스트가 깨집니다(`npm audit fix`까지만 실행). 낮아졌다면 `npm install mem0ai@3.3.1 --save-exact -w server`로 되돌립니다.
 
 ## 5. 지켜야 할 불변 조건 (보안·프라이버시)
 
 이 앱은 **여러 사람의 대화 기록**을 다룹니다. 아래는 편의를 위해 완화하지 않습니다.
 
-- **스캔 대상은 읽기 전용.** `~/.claude`, `~/.codex`, `~/.copilot`, VS Code 저장소 등 스캔하는 홈에는 아무것도 쓰지 않습니다. 파일 쓰기는 `VIBE_TEACHER_HOME`(기본 `~/.vibe-teacher`) 아래 설정·캐시·`wiki/`에 허용합니다. 장기 기억 검색 DB는 `VIBE_TEACHER_SUPABASE_DATABASE_URL` 우선, 없으면 `VIBE_TEACHER_MEMORY_DATABASE_URL`의 PostgreSQL에만 쓰며, 로컬 준비 명령은 프로젝트 `.env`에 DB 접속 설정을 저장하고 전용 Docker 볼륨을 사용합니다. JSON 파일 쓰기는 `server/src/lib/fsx.ts` 의 `writeJsonAtomic` 을 씁니다.
+- **스캔 대상은 읽기 전용.** `~/.claude`, `~/.codex`, `~/.copilot`, VS Code 저장소 등 스캔하는 홈에는 아무것도 쓰지 않습니다. 파일 쓰기는 `VIBE_TEACHER_HOME`(기본 `~/.vibe-teacher`) 아래 설정·캐시·`wiki/`·`uploads/`(사용자가 올린 기록과 받아 온 저장소)에 허용합니다. 장기 기억 검색 DB는 `VIBE_TEACHER_SUPABASE_DATABASE_URL` 우선, 없으면 `VIBE_TEACHER_MEMORY_DATABASE_URL`의 PostgreSQL에만 쓰며, 로컬 준비 명령은 프로젝트 `.env`에 DB 접속 설정을 저장하고 전용 Docker 볼륨을 사용합니다. JSON 파일 쓰기는 `server/src/lib/fsx.ts` 의 `writeJsonAtomic` 을 씁니다.
 - **LLM 에는 다이제스트만.** 원본 JSONL, 도구 출력 전문은 절대 보내지 않습니다. 보내는 내용은 `server/src/llm/digest.ts` 의 `buildDigest` 를 거치고 `maskSecrets` 로 마스킹합니다. 새 비밀값 형식을 발견하면 `SECRET_PATTERNS` 에 추가하고 테스트를 붙입니다.
 - **교육 내용은 AI가 생성한다.** 개념 선정·설명·위키 구성·주의사항·선행관계·연습 문항은 AI가 작성한다. 고정 카탈로그나 규칙 기반 대체 문장을 다시 넣지 않는다. 코드는 원문 수집·접근 권한·출처 참조·스키마·순환·출력 예산을 검사한다. AI를 쓸 수 없으면 실패 사유를 표시한다. GET은 AI를 호출하지 않고 POST로만 생성한다. `llm.autoText`는 자동 POST 여부이며 수동 생성은 유지한다.
 - **AI 생성·외부 문서 검색 API는 OpenRouter만 사용한다.** 기본 모델은 `openai/gpt-6.1-terra`(`llm/models.ts`의 `DEFAULT_OPENROUTER_MODEL`, 예전 기본값은 `LEGACY_DEFAULT_MODELS`로 새 기본값으로 읽음). 로컬의 auto 설정은 Claude CLI를 우선하고 CLI 실패·외부 문서 검색은 OpenRouter로 처리한다. 공용 서버 shared는 사용자별 키 추적을 위해 OpenRouter로 실행한다. 취소는 다른 제공자로 재시도하지 않는다. OpenAI·Anthropic 직접 호출이나 해당 API 키 사용을 추가하지 않는다. 문서 검색에는 공개 개념 이름만 보내고 프로젝트 원문·사설 경로는 넣지 않는다. 참고 링크는 실제 API 검색 출처와 대조한다. 개인 기억 정리·임베딩도 OpenRouter를 사용한다. 명시적으로 선택한 Supermemory 클라우드 어댑터만 아래 장기 기억 규칙에 따라 별도 API를 사용한다.
 - **기본 바인딩은 `127.0.0.1`.** loopback 이 아닌 주소는 `VIBE_TEACHER_TOKEN`, `auth.mode=home-token` 또는 Supabase shared 로그인 없이는 부팅을 거부합니다 (`server/src/index.ts`). Supabase local은 loopback만 허용하고 처음 인증한 UUID를 앱 저장소 `local-owner`에 묶습니다.
-- **Supabase 회원 데이터는 사용자 JWT + RLS.** `VIBE_TEACHER_AUTH_MODE=supabase`가 기존 인증보다 우선합니다. `/auth/v1/user`로 검증한 UUID만 학습자·저장소 주체로 사용하고 사용자 metadata·이메일·OS 사용자명·요청의 userId로 권한을 만들지 않습니다. 공개 키만 일반 설치에 배포하며 관리자 AI 키는 `.env.admin`에 둡니다. 서비스 키나 DB 암호를 사용자의 브라우저·로컬 설치로 내려주지 않습니다. 회원의 승인·관리자·OS 계정 연결은 `vt_members`와 검증하는 SQL RPC에서만 변경합니다. Supabase 관리자도 연결된 OS 계정과 본인 학습 행만 조회하며 회원 관리 목록만 별도 허용합니다.
-- **회원 모드 저장과 작업을 분리한다.** `CloudRuntime`에서 사용자별 `WikiStorage`·AI 분석 캐시·작업 큐를 만듭니다. 새 위키·질문·학습·설정 서비스는 `deps.storage`를 재사용해야 하며 파일 저장소를 새로 만들어 우회하지 않습니다. CloudStorage는 실패 시 로컬로 대체 저장하지 않습니다. 원본 로그·소스 파일은 현재 기기에서 읽고 업로드하지 않습니다. 단, AI에 실제로 보낸 요청 본문(마스킹한 요약·발췌)은 아래 AI 호출 기록에 남깁니다. 회원 모드는 Supabase 공유 원장의 키워드 검색을 사용하며 mem0 직접 DB 설정을 적용하지 않습니다. 기존 비회원/홈 토큰 데이터는 자동으로 업로드하거나 합치지 않습니다.
+- **Supabase 회원 데이터는 사용자 JWT + RLS.** `VIBE_TEACHER_AUTH_MODE=supabase`가 기존 인증보다 우선합니다. `/auth/v1/user`로 검증한 UUID만 학습자·저장소 주체로 사용하고 사용자 metadata·이메일·OS 사용자명·요청의 userId로 권한을 만들지 않습니다. 공개 키만 일반 설치에 배포하며 관리자 AI 키는 `.env.admin`에 둡니다. 서비스 키나 DB 암호를 사용자의 브라우저·로컬 설치로 내려주지 않습니다. 회원의 승인·관리자·OS 계정 연결은 `vt_members`와 검증하는 SQL RPC에서만 변경합니다. Supabase 관리자도 연결된 OS 계정과 본인 학습 행만 조회하며 회원 관리 목록과 아래 사용 현황 집계만 별도 허용합니다.
+- **관리자 사용 현황은 횟수와 날짜만 돌려준다.** 다른 회원의 행을 읽는 RLS 정책·뷰 권한을 만들지 않는다. `GET /api/members/usage`는 `requireAdmin` 뒤 관리자 본인 토큰으로 `vt_admin_usage(period_days, time_zone)`만 부르고, 이 `security definer` 함수가 `vt_members.is_admin`을 다시 검사한다. 함수가 돌려주는 것은 회원 표의 이메일·승인·관리자 여부, `auth.users`의 가입·마지막 로그인 시각, 그리고 집계한 숫자·날짜뿐이다: 활동한 날과 날짜별 활동 수, 기능별로 마친 AI 작업 수, 실패 수, AI 작업을 돌린 세션·프로젝트 **개수**, 질문·푼 문제·설명 열람 수, AI 호출·토큰·요금 합계, 저장한 세션 분석·레포 위키·접한 개념 **개수**. 질문·답·문제·프롬프트·AI 요청과 응답 본문, 프로젝트 ID·세션 키·개념 이름·문서 키, 정답 여부(`grade`)는 넣지 않는다(새 항목을 더할 때도 같다. 맞힌 수·오답 수를 회원별로 보여 주지 않는다). 원장의 시각과 `feature`는 회원이 쓴 글자이므로 형식이 틀린 시각은 `vt_usage_time`으로 건너뛰고 모양이 다른 기능 이름은 `other`로 묶으며, 서버가 응답을 zod 로 다시 검사해(`toAdminUsageReport`) 형식이 다르면 화면에 넘기지 않는다. 기간은 `ADMIN_USAGE_DAYS`만 받고, 시간대는 날짜를 나누는 데만 쓰며 모르는 값은 UTC 다. `ssh`에서도 Supabase 관리자면 볼 수 있다(회원 관리와 같은 범위, OS 계정 범위는 넓어지지 않음). 회원 고르기는 받은 집계를 브라우저에서 거르는 표시용이며(기간과 함께 숫자·차트·표 전체에 똑같이 적용) 서버 요청·권한을 바꾸지 않는다. 브라우저에는 회원 ID 와 켜고 끈 값만 기억하고 이메일·집계 숫자는 저장하지 않는다. 화면 문구는 쓰는 사람을 평가하지 않는 사실 표현으로 둔다.
+- **회원 모드 저장과 작업을 분리한다.** `CloudRuntime`에서 사용자별 `WikiStorage`·AI 분석 캐시·작업 큐를 만듭니다. 새 위키·질문·학습·설정 서비스는 `deps.storage`를 재사용해야 하며 파일 저장소를 새로 만들어 우회하지 않습니다. CloudStorage는 실패 시 로컬로 대체 저장하지 않습니다. 원본 로그·소스 파일은 현재 기기에서 읽고 Supabase로 업로드하지 않습니다(사용자가 직접 올린 기록과 받아 온 저장소도 앱 저장소의 `uploads/`에만 둔다). 단, AI에 실제로 보낸 요청 본문(마스킹한 요약·발췌)은 아래 AI 호출 기록에 남깁니다. 회원 모드는 Supabase 공유 원장의 키워드 검색을 사용하며 mem0 직접 DB 설정을 적용하지 않습니다. 기존 비회원/홈 토큰 데이터는 자동으로 업로드하거나 합치지 않습니다.
 - **회원 모드의 AI 호출은 빠짐없이 기록한다.** `OpenAiCompatProvider`·`ClaudeCliProvider`는 성공·실패·취소와 관계없이 실제 요청 하나마다 `AiLog.call`(`server/src/llm/log.ts`)을 호출한다: 보낸 본문 전체(CLI는 인자·표준 입력), 응답 원문, 스키마를 통과한 결과, 요청·응답 모델, 토큰, 요금, 생성 ID. API 키·인증 헤더·실행 파일 경로·환경변수는 넣지 않는다. 사용자 작업은 `withAiRun(storage, { feature, … }, signal, fn)`으로 감싸고, 안의 모든 `complete()`에 `trace: run.trace`를 넘기며, 저장한 최종 결과물은 `run.result(file, value)`로 남긴다. 기록은 `WikiStorage.aiLog`(CloudStorage의 `CloudAiLog`)를 통해 사용자 토큰으로 `vt_ai_calls`·`vt_ai_runs`에 추가만 하며 `user_id`는 인증 주체에서만 받는다. 저장 전 `toJsonb`로 비밀값을 다시 가리고 NUL 문자를 바꾼다. 회원에게 조회·수정 권한을 주지 않는다(연습 문항 정답 보호, 관리자는 대시보드에서 조회). 기록 실패는 경고만 남기고 AI 작업 실패로 바꾸지 않는다.
+- **올린 기록은 올린 사람이 만든 파일이다.** `/api/uploads`로 받은 기록은 주인마다 계정 하나(`Account.kind='upload'`, id 는 `uploadAccountId(uploadOwnerKey(user))`)로 싣고 `<home>/uploads/<주인 폴더>/`에만 둔다(폴더 `0700`·파일 `0600`, Supabase 에 올리지 않음). 주인은 회원 모드의 검증한 UUID, 그 밖에는 로그인한 사용자 이름으로 정하며 요청 값으로 고르지 않는다. 이 계정은 올린 본인에게만 연다: `allowedAccountIds`가 본인 것만 더하고, 회원 표(`account_ids`)에 남의 올린 기록 계정이 있어도 거르며, 회원 관리의 OS 계정 목록에 싣지 않는다(Supabase 관리자에게도 보이지 않음. 기존 방식의 관리자는 다른 계정처럼 본다). **기록에 남은 경로(`cwd`·`projectRoot`)는 올린 사람이 정할 수 있는 값이므로 서버 경로로 읽지 않는다**: 올린 세션은 `realpath`·`pathExists`·`hiddenRoot` 검사를 하지 않고 `recordedRoot` 글자 그대로 쓰며, 프로젝트 id 는 `uploadProjectIdFor`(서버 작업 폴더·운영체제와 무관), 프로젝트는 `origin: 'upload'`다. 코드를 읽는 곳(레포 위키·주요 기능·사용 방법·파일 보기)은 `project.rootPath`가 아니라 **`index.repoRoot(project)`**만 쓴다(올린 기록 프로젝트는 연결해 받아 둔 사본, 연결 전에는 앱 저장소 안의 없는 폴더). 새로 저장소를 읽는 코드를 추가할 때도 같다. 분석기는 올린 세션에 서버의 홈 경로를 넣지 않고(`AnalysisService`), 경로 계산은 `lib/path-style.ts`의 `pathStyle`로 기록한 컴퓨터의 형식(Windows·POSIX)을 따른다. 파일 본문은 `application/octet-stream`으로만 받고(JSON 요청과 같은 이유로 CSRF 차단), 임시 파일에 크기 한도까지 쓴 뒤 `upload/detect.ts`의 `planUpload`가 내용으로 도구를 판별해 안전한 글자로 만든 이름으로만 옮긴다. 알 수 없는 형식은 저장하지 않는다. 새로 올리기·저장소 받기는 `AuthService.canUpload`(설정 `uploads.enabled`, 회원 모드는 AI 사용 승인)을 따르고, 지우기는 언제나 본인이 할 수 있다.
+- **저장소는 주소로 압축 파일만 받는다.** `shared/src/upload.ts`의 `parseRepoUrl`이 `github.com`·`gitlab.com`의 https 주소만 받고 계정 정보·포트·다른 호스트를 거절한다. `upload/repo-fetch.ts`는 정해진 호스트(`codeload.github.com`·`api.github.com`·`gitlab.com`)로만 요청하고 다른 호스트로 넘기는 응답을 따르지 않으며, 토큰을 받지 않은 요청에는 인증 헤더·쿠키를 보내지 않는다. 기본 요청은 `node:https`다: Node 의 `fetch`가 항상 붙이는 `Sec-Fetch-Mode: cors`를 GitLab 이 핫링크로 보고 406 으로 거절하기 때문이다(`fetch` 인자는 시험용). `git`·셸을 실행하지 않고 `lib/tar.ts`로 직접 풀며, 압축 크기·푼 크기·파일 수·파일 하나 크기(1MB)에 상한을 둔다. 심볼릭·하드 링크와 장치 파일은 만들지 않고, 저장소 밖을 가리키는 경로·`.env`와 키 파일·`node_modules` 같은 폴더는 쓰지 않는다. 받은 파일은 실행하지 않으며 읽을 때는 `repo/scan.ts`·`repo/source.ts`의 규칙이 그대로 적용된다. 새로 받은 사본으로 통째로 바꾸고, 실패하면 받아 둔 것을 그대로 둔다. 압축 파일의 수정 시각을 파일에 그대로 써서 같은 커밋을 다시 받아도 저장소 지문이 바뀌지 않게 한다.
+- **zip 은 올린 사람이 만든 파일이다.** 목록은 `shared/src/zip.ts`의 `readZipEntries`로 끝에서부터 읽고(zip64 포함), 적힌 위치·길이는 파일 크기 안인지 확인하며 항목 수(10만)·목록 크기(32MB)에 상한을 둔다. 경로는 글자 그대로 돌려주므로 쓰는 쪽이 검사한다. **저장소 코드 zip**(`PUT /api/projects/:id/repo-archive`)은 기록 파일처럼 `application/octet-stream` 본문으로만 받고(CSRF), `UploadStore.receiveTemp`가 사용자 폴더의 `tmp/`에 크기 상한(`repoZipLimit`: 100MB와 `maxRepoMb` 중 작은 쪽)까지 쓴 뒤 `upload/repo-zip.ts`의 `extractRepoZip`이 푼다. 외부 도구·셸을 실행하지 않고 `node:zlib`의 `inflateRaw`에 `maxOutputLength`를 줘서 목록에 적힌 크기와 관계없이 파일 하나의 상한에서 멈춘다(압축 폭탄). 주소로 받을 때와 같은 `safeRepoParts`·`writeRepoFile`·상한(파일 수, 합계, 파일 하나 1MB)을 쓰고, 심볼릭 링크·장치 파일·암호가 걸린 항목·모르는 압축 방식·저장소 밖을 가리키는 경로·비밀 파일은 만들지 않는다. 풀다 실패한 항목이 `MAX_BROKEN`을 넘으면 멈춘다. 모든 파일이 폴더 하나 안에 있을 때만 그 폴더를 한 겹 벗기고(`..`는 벗기지 않음) `__MACOSX`·`.DS_Store` 같은 꾸러미 정보는 건너뛴다. 올린 파일 이름(`name` 쿼리)은 `archiveLabel`로 경로·제어 문자를 떼어 `ProjectRepoLink.archiveName`으로 보여 주기만 하고 파일 위치로 쓰지 않는다. 받은 zip 은 성공·실패와 관계없이 지우고, 새 사본으로 통째로 바꾸며 실패하면 받아 둔 것을 그대로 둔다(`replaceTree`). zip 으로 올린 코드에는 주소가 없으므로 `다시 받기`는 409 로 답한다. **대화 기록 zip**은 서버로 보내지 않는다: `web/src/lib/zip.ts`의 `expandZips`가 직접 고른 zip(폴더 안에 섞여 있던 것은 제외)을 브라우저에서 목록으로 바꾸고, `planUpload`가 폴더를 골랐을 때와 같이 추리며, 올릴 때 `DecompressionStream`으로 하나씩 풀어 기존 `/api/uploads/files`로 보낸다(적힌 크기보다 길어지면 멈춤). 내용 판별·저장 위치·한도는 서버가 예전과 똑같이 정한다.
+- **비공개 저장소의 액세스 토큰은 한 번 쓰고 남기지 않는다.** 토큰은 `PUT /api/projects/:id/repo-link`·`POST …/refresh`의 JSON 본문(`token`)으로만 받고 주소·쿼리에 싣지 않는다. `REPO_TOKEN_PATTERN`(공백·줄바꿈·제어 문자 없는 b64token)을 통과한 값만 쓰며 `fetchRepoArchive`가 한 번 더 검사한다(헤더 끼워 넣기 방지). 접두사로 다른 호스트의 토큰임이 드러나면(`repoTokenHost`) 요청을 보내지 않는다. 토큰은 처음 요청한 호스트(`api.github.com` 또는 `gitlab.com`)에만 `Authorization: Bearer`로 보내고, 다른 호스트로 넘어간 요청에는 붙이지 않는다(GitHub 는 API 가 잠깐 쓰는 내려받기 주소로 넘겨 준다). 토큰과 넘겨받은 주소(잠깐 쓰는 값이 쿼리에 있음)는 연결 기록(`repos.json`)·응답·오류 문구·로그·Supabase·AI 입력 어디에도 남기지 않고, 브라우저도 저장하지 않는다(받아 온 뒤 입력 칸을 비움). 연결 기록에는 `tokenUsed: true`만 남기며, 그런 저장소를 토큰 없이 다시 받으려 하면 호스트에 묻기 전에 `repo_token_required`로 답한다. 서버 환경변수나 운영자의 토큰으로 사용자의 저장소를 대신 받지 않는다. 받아 온 비공개 코드는 다른 받아 온 저장소와 같은 규칙(올린 본인에게만, `uploads/` 아래 `0700`·`0600`, 읽기만)이고, 화면은 사본이 서버에 남고 분석할 때 발췌가 AI로 간다는 점을 토큰 입력 칸에서 알린다(`ko.upload.repo.privateNote`).
 - **계정 범위 밖은 404.** 다른 계정의 리소스는 403 이 아니라 404 로 존재 자체를 숨깁니다. 계정에 딸린 라우트에는 `assertAccount` 를 호출합니다 (`server/src/routes/deps.ts`).
 - **권한 없는 홈은 오류가 아니라 상태.** 읽을 수 없는 계정은 `readable: 'denied'` 로 표시하고 나머지는 계속 동작해야 합니다.
 - **자식 프로세스 환경.** `claude` CLI 를 띄울 때 `CLAUDE_CONFIG_DIR` 를 제외한 `CLAUDE*` 환경변수를 지웁니다 (Claude Code 안에서 실행해도 중첩 실행이 막히지 않도록).
@@ -200,6 +219,7 @@ npx vitest run -t "codex adapter"              # 이름으로 골라 실행
 3. provider 이름을 세 곳에 추가합니다: `shared/src/domain.ts` (`Provider`, `PROVIDERS`), `server/src/config/schema.ts` (`ProviderSchema`), `web/src/i18n/ko.ts` (`provider`).
 4. `server/test/fixtures/<provider>/` 에 **합성** 픽스처를 만들고 `server/test/adapters/` 에 테스트를 씁니다.
 5. `docs/configuration.md`의 "읽는 위치" 표와 README의 지원 도구 목록을 고칩니다.
+6. 올리기에서도 받으려면 `server/src/upload/detect.ts`(`UPLOAD_SOURCE_DIRS`·`planUpload`의 내용 판별과 폴더 구조), `shared/src/upload.ts`(`uploadCandidate`·`UPLOAD_LOCATIONS`), `web/src/lib/upload.ts`(`uploadGroup`)에 추가하고 `server/test/upload/`에 판별·흐름 테스트를 붙입니다.
 
 ### 개념과 위키 생성 변경
 - 고정 개념 목록을 추가하지 않는다. `wiki/ai.ts`에서 AI가 필요한 개념·주장·주의사항·카드를 함께 작성하고 출처를 검사한다.
@@ -221,6 +241,15 @@ npx vitest run -t "codex adapter"              # 이름으로 골라 실행
 - `server/src/routes/<name>.ts` 에 만들고 `server/src/app.ts` 에 등록합니다. 요청/응답 타입은 `shared/src/api.ts`.
 - 계정에 딸린 데이터면 `assertAccount`, 관리자 전용이면 `requireAdmin` 을 호출합니다.
 - 웹에서는 `web/src/api/client.ts` 의 `api<T>()` 로 호출합니다.
+
+### 올린 기록·저장소 연결 변경
+- 올린 파일의 자리는 `planUpload`가 정한다. 경로 조각은 `safeName`을 거친 이름만 쓰고, 올린 사람이 준 경로를 그대로 이어 붙이지 않는다. 어댑터가 읽는 폴더 구조(`UPLOAD_SOURCE_DIRS`)와 어긋나면 목록에 나오지 않으므로 `server/test/upload/upload-flow.test.ts`에서 올리기 → `refresh` → 세션 조회까지 확인한다.
+- 여러 파일을 올릴 때 파일마다 다시 읽지 않는다. 화면이 다 올린 뒤 `POST /api/uploads/refresh`를 한 번 부른다. 저장소 연결·삭제는 끝에 `index.rescan()`을 부른다.
+- 저장소 받기를 고치면 실제 호스트로도 확인한다(가짜 `fetch` 시험은 GitLab 의 406 을 잡지 못했다). 받을 호스트를 늘리면 `parseRepoUrl`·`archiveUrl`·`ALLOWED_HOSTS`를 함께 고치고, 허용하지 않는 주소·넘김·경로 탈출·링크·큰 파일 시험(`server/test/upload/repo-fetch.test.ts`)을 붙인다.
+- zip 읽기·풀기를 고치면 합성 zip(`shared/test/zip-helper.ts`의 `zipOf`: UTF-8 표시 유무, 유닉스 권한, zip64, 속인 크기·위치) 시험(`shared/test/zip.test.ts`, `server/test/upload/repo-zip.test.ts`, `web/test/upload.test.ts`)과 함께 실제 도구가 만든 파일로도 확인한다: GitHub 의 Download ZIP, `zip -ry`(심볼릭 링크 포함)로 묶은 폴더, 내용만 묶은 zip, Python `zipfile`. 서버에서 zip 을 푸는 곳을 늘리지 않는다(대화 기록 zip 은 브라우저가 푼다).
+- 토큰을 다루는 코드를 고치면 토큰이 어느 호스트의 요청에 실렸는지(`repo-fetch.test.ts`의 `private repositories with an access token`)와 앱 저장소 전체·응답에 토큰이 없는지(`upload-flow.test.ts`의 `links a private repository…`)를 확인하는 시험을 유지한다. 시험의 토큰은 형식만 맞춘 합성 값을 쓴다. 실제 호스트 확인은 가짜 토큰(401 안내)과, 인증 헤더를 떼고 공개 저장소로 토큰 경로(`api.github.com` → 넘겨받은 주소)를 타게 하는 방법으로 한다. 새 토큰 형식은 `SECRET_PATTERNS`(`llm/digest.ts`)에도 추가한다.
+- 한도는 설정 `uploads`(MB)에서 읽는다(`UploadStore`의 `settings`). 새 한도는 `.default()`와 함께 `UploadsSchema`에 추가하고 `docs/configuration.md`·`docs/deployment.md`를 고친다.
+- 프로젝트·세션 화면에서 올린 기록 전용 버튼(저장소 연결, 지우기)은 올린 본인에게만 보인다(`/api/uploads`의 `accountId`와 프로젝트의 `accountId` 비교). 서버도 같은 조건으로 404 를 돌려준다.
 
 ### 캐시 형식이 바뀌는 변경
 - LLM 프롬프트나 출력 스키마를 바꾸면 `shared/src/enrich.ts` 의 `ENRICH_PROMPT_VERSION` 을 올립니다 (AI 분석 캐시 무효화).
@@ -284,6 +313,8 @@ npx vitest run -t "codex adapter"              # 이름으로 골라 실행
 ### Supabase 표 추가
 - 새 마이그레이션 파일을 `supabase/migrations/`에 추가하고 `scripts/setup-accounts.ts`의 `MIGRATIONS`에 표 목록과 함께 등록한다. 기존 마이그레이션 파일은 고치지 않는다.
 - RLS를 켜고 `anon`·`authenticated` 권한을 회수한 뒤 필요한 것만 허용한다. `supabase/tests/rls.sql`에 허용·거절 검사를 추가한다.
+- 표 없이 함수만 더하는 마이그레이션은 `MIGRATIONS`의 `functions`에 함수 이름을 적는다(이미 있는지 `pg_proc`로 확인). 함수는 `set search_path = ''`로 두고 만든 뒤 `public`·`anon`·`authenticated`의 실행 권한을 회수하고 필요한 것만 다시 준다(Supabase는 새 함수를 기본으로 공개한다).
+- SQL은 실제 PostgreSQL에서 돌려 본다. Docker·`psql`이 없으면 임시 폴더에 `@electric-sql/pglite`를 설치해 `auth.users`·`auth.uid()`·`anon`·`authenticated` 역할을 최소로 흉내 내고 마이그레이션과 `supabase/tests/rls.sql`을 실행할 수 있다(저장소 의존성에는 추가하지 않는다).
 
 ### AI 제공자 추가
 - 요청 하나마다 `AiLog.call`로 기록한다(성공·실패·취소, 키 제외). `select.ts`의 `providers()`에서 `deps.log`를 넘긴다.
@@ -320,8 +351,12 @@ npx vitest run -t "codex adapter"              # 이름으로 골라 실행
 ## 11. 하지 말 것
 
 - 스캔 대상 홈에 파일 쓰기, 권한 변경, 잠금 파일 만들기
+- 올린 기록에 남은 경로(`rootPath`·`projectRoot`·`cwd`)를 서버 경로로 읽기, 저장소를 받을 때 `git`·셸 실행이나 정해진 호스트 밖으로 요청하기, 올린 원본을 Supabase 로 보내기
+- 올린 zip 을 외부 도구(`unzip` 등)·셸로 풀기, zip 목록에 적힌 크기·위치·경로를 검사 없이 쓰기, 올린 파일 이름을 서버의 파일 위치로 쓰기
+- 저장소 액세스 토큰을 디스크·Supabase·로그·응답·오류 문구·AI 입력·브라우저 저장소에 남기기, 주소나 쿼리로 받기, 처음 요청한 호스트가 아닌 곳으로 보내기
 - root 로 실행해야만 동작하는 기능 (다중 계정은 ACL 로 해결합니다 — `docs/deployment.md`의 "다중 계정 운영")
 - 원본 기록이나 도구 출력을 LLM·로그·외부 서비스로 보내기
 - 보안 기본값 완화 (바인딩, 토큰, 404 숨김, 로그인 실패 잠금)
+- `npm audit fix --force` 실행 (`mem0ai`가 `mem0ai/oss` 없는 1.x로 낮아짐 — 4절)
 - `web/dist/`, `node_modules/`, `.env*`(`.env.release` 포함), `*.local.json`, `release/` 커밋
 - README와 관련 상세 문서를 확인하지 않고 작업 끝내기

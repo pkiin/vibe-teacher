@@ -1,15 +1,17 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import type { Account } from '@vibe-teacher/shared';
 import { AccountCard } from '../components/AccountCard';
 import { Breadcrumb } from '../components/Layout';
 import { ErrorBox, Loading, Notice } from '../components/Notice';
 import { useApi } from '../hooks/useApi';
+import { useAuth } from '../context/AuthContext';
 import { ko } from '../i18n/ko';
 
 export function AccountsPage() {
   const { data, error, loading, reload } = useApi<Account[]>('/api/accounts');
   const navigate = useNavigate();
+  const { me } = useAuth();
   const readable = (data ?? []).filter((a) => a.readable === 'ok');
 
   useEffect(() => {
@@ -23,7 +25,8 @@ export function AccountsPage() {
       <h1>{ko.accounts.title}</h1>
       {loading && <Loading />}
       {error && <ErrorBox error={error} onRetry={reload} />}
-      {data && readable.length === 0 && <Notice kind="warn">{ko.accounts.empty}</Notice>}
+      {data && readable.length === 0 && <Notice kind="warn">{me?.canUpload && !me.canManageInstallation ? ko.upload.emptyStart : ko.accounts.empty}</Notice>}
+      {data && me?.canUpload && !data.some((a) => a.kind === 'upload') && <p className="muted">{readable.length > 0 && `${ko.upload.emptyStart} `}<Link to="/upload">{ko.nav.upload} →</Link></p>}
       <div className="card-grid">{data?.map((a) => <AccountCard key={a.id} account={a} />)}</div>
     </div>
   );

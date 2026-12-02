@@ -25,6 +25,7 @@ export function authRoutes(deps: AppDeps, runtime?: CloudRuntime): Hono<AppEnv> 
       canManageInstallation: !!user && deps.auth.canManageInstallation(user),
       via: user?.via,
       canEnrich: user ? deps.auth.canEnrich(user).ok : false,
+      canUpload: !!user && !!deps.uploads && deps.auth.canUpload(user).ok,
       enrichReason: user ? deps.auth.canEnrich(user).reason : undefined,
       tokenRequired: deps.auth.tokenRequired(),
       serviceUser: deps.auth.serviceUser,

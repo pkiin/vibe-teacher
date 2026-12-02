@@ -24,6 +24,14 @@ describe('digest', () => {
     expect(maskSecrets('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.abcdefghijklmnop')).toBe('***');
   });
 
+  it('masks repository access tokens from GitHub and GitLab', () => {
+    // 합성 값: 형식만 맞춘 가짜 토큰
+    expect(maskSecrets('토큰 gho_ABCDEFGHIJKLMNOPQRSTUVWXYZ12 와 ghs_ABCDEFGHIJKLMNOPQRSTUVWXYZ12')).toBe('토큰 *** 와 ***');
+    expect(maskSecrets('github_pat_11ABCDEFG0abcdefghijkl_mnopqrstuvwxyz 그리고 glpat-abcdefghij_klmnop-qrst.01.uvwxyz')).toBe('*** 그리고 ***');
+    // 토큰이 아닌 긴 이름은 그대로 둔다
+    expect(maskSecrets('class="global-header-navigation-menu-wrapper"')).toBe('class="global-header-navigation-menu-wrapper"');
+  });
+
   it('masks Supabase secret keys and PostgreSQL URL passwords in free text', () => {
     expect(maskSecrets('키 sb_secret_abcdefghijklmnopqrstuvwxyz123456')).toBe('키 ***');
     expect(maskSecrets('postgresql://tester:my%40private-password@db.example.com/postgres')).toBe('postgresql://tester:***@db.example.com/postgres');

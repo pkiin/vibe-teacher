@@ -9,7 +9,7 @@ import { ko } from '../i18n/ko';
 
 const t = ko.guide;
 
-/** 지금 사용자에게 보이는 버튼을 화면과 같은 조건으로 정한다 (Layout·AccountsPage·StartPage·UnifiedAiPanel) */
+/** 지금 사용자에게 보이는 버튼을 화면과 같은 조건으로 정한다 (Layout·AccountsPage·StartPage·UnifiedAiPanel·UploadPage) */
 export function guideViewer(me: AuthMeResponse | null, technical: boolean, accounts: Account[] | null): GuideViewer {
   const list = accounts ?? [];
   const readable = list.filter((a) => a.readable === 'ok').length;
@@ -22,6 +22,7 @@ export function guideViewer(me: AuthMeResponse | null, technical: boolean, accou
     member: me?.mode === 'supabase',
     pending: me?.mode === 'supabase' && !me.approved,
     technical,
+    upload: !!me?.canUpload,
   };
 }
 

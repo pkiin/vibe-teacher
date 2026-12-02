@@ -18,6 +18,7 @@ import { procNetAvailable } from './lib/peer';
 import { resolveLayout } from './config/layout';
 import { OpenRouterKeyStore, withSavedKey } from './llm/key-store';
 import { isAppRunning, openUrl } from './lib/open-url';
+import { UploadStore } from './upload/store';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = '0.1.0';
@@ -57,12 +58,18 @@ async function main() {
     return;
   }
 
+  const MB = 1024 * 1024;
+  const uploads = new UploadStore(paths.home, () => {
+    const u = store.get().uploads;
+    return { enabled: u.enabled, maxFileBytes: u.maxFileMb * MB, maxTotalBytes: u.maxTotalMb * MB, maxRepoBytes: u.maxRepoMb * MB };
+  });
   const index = new SessionIndex({
     adapters: allAdapters(),
     store,
     cacheDir: paths.indexCacheDir,
     hiddenRoot: paths.home,
     log: (m) => console.log(m),
+    uploads,
   });
   const analysis = new AnalysisService();
   // 노트북 설치는 화면에서 저장한 OpenRouter 키를 쓸 수 있다. 셸·.env 의 키가 우선한다.
@@ -74,7 +81,7 @@ async function main() {
   const { wiki, learner, assessments, wikiAi, help, prefs, memory } = createWikiServices(paths.home, store, () => enrich.resolveProvider(), (id) => index.getProjectIds(id));
 
   const app = createApp({
-    deps: { store, index, paths, analysis, enrich, auth, wiki, learner, assessments, wikiAi, help, prefs, memory, ...(openRouterKey ? { openRouterKey } : {}), version: VERSION },
+    deps: { store, index, paths, analysis, enrich, auth, wiki, learner, assessments, wikiAi, help, prefs, memory, uploads, ...(openRouterKey ? { openRouterKey } : {}), version: VERSION },
     distDir: layout.distDir,
   });
 

@@ -17,6 +17,7 @@
 | `public.vt_ai_calls` | 실제 AI 요청마다 성공·오류·취소 기록을 추가. 앱 회원은 조회 불가 | 제공자 → `CloudAiLog.call`, `/rest/v1/vt_ai_calls` |
 | `public.vt_ai_runs` | AI 작업의 최종 상태·결과물을 추가. 앱 회원은 조회 불가 | `withAiRun` → `CloudAiLog.run`, `/rest/v1/vt_ai_runs` |
 | `public.vt_ai_run_usage` | 위 두 AI 표에서 계산하는 관리자용 뷰. 직접 저장하는 표가 아님 | 두 번째 마이그레이션의 집계 뷰 |
+| `public.vt_admin_usage()` (함수) | 관리자 메뉴 **사용 현황**이 열릴 때 호출. 회원·학습 원장·AI 기록·문서 키에서 회원별 횟수와 날짜만 계산해 돌려줌. 저장하는 것은 없음 | `cloud/admin-usage.ts` → `/rest/v1/rpc/vt_admin_usage`, 세 번째 마이그레이션. 관리자 여부를 함수 안에서 다시 검사 |
 | `vibe_teacher.memory_migrations` 및 mem0 검색 표 | 기존 비회원/홈 토큰 모드에서 mem0를 선택하고 DB·AI 키를 설정한 후 색인할 때 | `memory/database.ts`·`mem0.ts`의 직접 PostgreSQL 연결. 회원 모드에서는 사용하지 않음 |
 
 Supabase `local`은 저장 위치가 로컬이라는 뜻이 아니다. 원본 대화와 소스 파일을 현재 기기에서 읽고, 회원 데이터는 Supabase에 저장한다. 로그인 방식을 지정하지 않은 기존 비회원/홈 토큰 모드는 파일 저장소를 쓴다. 예전 파일이 자동 업로드되지는 않는다.

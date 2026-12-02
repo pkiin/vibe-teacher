@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { Evidence, FileFact, NormalizedSession, ToolCall } from '@vibe-teacher/shared';
 import { effectiveArgv, splitCommands, type SimpleCommand } from '../../lib/shell';
 import { truncate } from '../../lib/text';
+import { pathStyle } from '../../lib/path-style';
 
 export type FileAction = 'create' | 'update' | 'delete';
 
@@ -50,7 +51,7 @@ const LANGUAGE_BY_EXT: Record<string, string> = {
 };
 
 export function languageFor(p: string): string | undefined {
-  const base = path.basename(p);
+  const base = pathStyle(p).basename(p);
   if (base === 'Dockerfile') return 'Docker';
   if (/^\.env(\..*)?$/.test(base)) return '환경 변수';
   if (base === 'package.json') return 'npm 설정';
@@ -67,13 +68,25 @@ export function resolveFilePath(p: string, cwd: string | undefined, projectRoot:
     s = path.join(home, s.slice(1));
   }
   const base = cwd ?? (projectRoot && projectRoot !== '(unknown)' ? projectRoot : undefined);
-  if (!path.isAbsolute(s)) {
+  // 기록한 컴퓨터의 경로 형식으로 푼다 (Windows 에서 만든 기록을 다른 운영체제의 서버에서도 읽는다)
+  const style = pathStyle(s, base);
+  if (!style.isAbsolute(s)) {
     if (!base) return null;
-    s = path.resolve(base, s);
+    s = style.resolve(base, s);
   }
-  s = path.normalize(s);
-  if (IGNORED_PATH_RE.test(s)) return null;
+  s = style.normalize(s);
+  if (IGNORED_PATH_RE.test(style.sep === '\\' ? s.replace(/\\/g, '/') : s)) return null;
   return s;
+}
+
+/** 프로젝트 폴더 안의 파일이면 '/' 로 이은 상대 경로. Windows 경로는 대소문자를 가리지 않는다 */
+export function relativeToRoot(p: string, root: string): string | undefined {
+  if (!root || root === '(unknown)') return undefined;
+  const style = pathStyle(root);
+  const base = style.normalize(root).replace(/[\\/]+$/, '');
+  const prefix = base + style.sep;
+  const inside = style.sep === '\\' ? p.toLowerCase().startsWith(prefix.toLowerCase()) : p.startsWith(prefix);
+  return inside ? p.slice(prefix.length).split(style.sep).join('/') : undefined;
 }
 
 function ev(tc: ToolCall, snippet: string): Evidence {
@@ -255,7 +268,7 @@ export function collectFileFacts(session: NormalizedSession, home?: string): Fil
 
   const toFact = (p: string, s: { via: FileFact['via']; count: number; evidence: Evidence[] }): FileFact => ({
     path: p,
-    relPath: root && root !== '(unknown)' && p.startsWith(root + '/') ? p.slice(root.length + 1) : undefined,
+    relPath: relativeToRoot(p, root),
     language: languageFor(p),
     via: s.via,
     count: s.count,

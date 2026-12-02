@@ -15,6 +15,7 @@ import type { WikiService } from '../wiki/service';
 import type { MemoryService } from '../memory/service';
 import type { WikiStorage } from '../storage/store';
 import type { OpenRouterKeyStore } from '../llm/key-store';
+import type { UploadStore } from '../upload/store';
 
 export interface AppDeps {
   store: ConfigStore;
@@ -33,6 +34,10 @@ export interface AppDeps {
   storage?: WikiStorage;
   /** Supabase 노트북 설치(local)에서 화면으로 저장한 OpenRouter 키. 다른 실행 방식에는 없다 */
   openRouterKey?: OpenRouterKeyStore;
+  /** 사용자가 올린 기록과 연결한 저장소 사본 (앱 저장소의 uploads/) */
+  uploads?: UploadStore;
+  /** 시험용: 저장소 압축 파일을 받는 요청 함수 (기본은 node:https) */
+  repoFetch?: typeof fetch;
   version: string;
 }
 
@@ -40,7 +45,7 @@ export type AppEnv = { Variables: { user: AuthUser }; Bindings: { authUser?: Aut
 
 export class HttpError extends Error {
   constructor(
-    readonly status: 400 | 401 | 403 | 404 | 409 | 415 | 422 | 500,
+    readonly status: 400 | 401 | 403 | 404 | 409 | 413 | 415 | 422 | 500 | 502,
     readonly code: string,
     message: string,
   ) {

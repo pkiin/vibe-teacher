@@ -104,7 +104,7 @@ async function setup(invalidRepair = false, db?: 'ok' | 'fail' | 'unlinked' | 'u
   const paths = resolvePaths(path.join(tmp, 'state'));
   const store = new ConfigStore(paths); await store.load();
   const storage = new WikiStorage(paths.home);
-  const index = { getProjectIds: (id: string) => [id], getSessions: () => [] } as unknown as SessionIndex;
+  const index = { getProjectIds: (id: string) => [id], repoRoot: (p: { rootPath: string }) => p.rootPath, getSessions: () => [] } as unknown as SessionIndex;
   const service = new RepoWikiService({ storage, store, index, analysis: new AnalysisService(), wiki: {} as WikiService, enrich: new EnrichService({ store, paths, providerOverride: provider }) });
   const project: Project = { id: 'project', accountId: 'account', rootPath: root, name: '앱', exists: true, providers: [], sessionCount: 0 };
   const wait = async (id: string) => {
