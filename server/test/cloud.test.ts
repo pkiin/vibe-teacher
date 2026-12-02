@@ -41,6 +41,7 @@ function fakeCloud() {
   let failWrites = false;
   let emailConfirmed = true;
   let failAuth = false;
+  let usage: unknown;
   const request = (async (input, init) => {
     const url = new URL(String(input));
     const headers = new Headers(init?.headers);
@@ -73,6 +74,11 @@ function fakeCloud() {
       return new Response(null, { status: 204 });
     }
     if (url.pathname === '/rest/v1/rpc/vt_list_members') return owner === BOB ? reply([...members.values()]) : reply({}, 403);
+    if (url.pathname === '/rest/v1/rpc/vt_admin_usage') {
+      // 마이그레이션 전에는 PostgREST 가 함수를 찾지 못해 404 로 답한다.
+      if (usage === undefined) return reply({ code: 'PGRST202' }, 404);
+      return owner === BOB ? reply(usage) : reply({}, 403);
+    }
     if (url.pathname === '/rest/v1/rpc/vt_update_member') {
       if (owner !== BOB) return reply({}, 403);
       const member = members.get(String(body.target_user))!;
@@ -95,7 +101,7 @@ function fakeCloud() {
     if (url.pathname.endsWith('/vt_events')) return reply(events.filter((e) => e.user_id === owner && e.key === key && e.seq > Number(url.searchParams.get('seq')?.slice(3) ?? 0)).slice(0, 500));
     return reply(keys.flatMap((key) => documents.has(`${owner}:${key}`) ? [{ key, value: documents.get(`${owner}:${key}`) }] : []));
   }) as typeof fetch;
-  return { request, calls, members, documents, events, set failWrites(value: boolean) { failWrites = value; }, set emailConfirmed(value: boolean) { emailConfirmed = value; }, set failAuth(value: boolean) { failAuth = value; } };
+  return { request, calls, members, documents, events, set failWrites(value: boolean) { failWrites = value; }, set emailConfirmed(value: boolean) { emailConfirmed = value; }, set failAuth(value: boolean) { failAuth = value; }, set usage(value: unknown) { usage = value; } };
 }
 
 interface FixtureOptions {
@@ -209,6 +215,32 @@ describe('Supabase 로그인과 사용자 저장소', () => {
     expect((await f.req('/api/members', 'alice-token', { userId: ALICE, approved: true, accountIds: ['alice-account'] })).status).toBe(403);
     expect((await f.req('/api/members', 'bob-token', { userId: ALICE, approved: true, accountIds: ['alice-account'] })).status).toBe(204);
     expect(await (await f.req('/api/auth/me')).json()).toMatchObject({ canEnrich: true, approved: true });
+  });
+
+  it('사용 현황은 관리자만 보고 횟수·날짜만 돌려주며 마이그레이션 전에는 준비 안내를 한다', async () => {
+    const f = await fixture();
+    expect((await f.req('/api/members/usage?days=7')).status).toBe(403);
+    const missing = await f.req('/api/members/usage?days=7', 'bob-token');
+    expect(missing.status).toBe(503);
+    expect(await missing.json()).toMatchObject({ error: { code: 'usage_not_ready' } });
+    const member = { approved: true, isAdmin: false, joinedAt: '2026-11-01T00:00:00+00:00', lastSignInAt: null, lastActiveAt: '2026-11-29T03:00:00+00:00', activeDays: 2, perDay: { '2026-11-25': 3, '2026-11-29': 1 },
+      runs: { session_wiki: 2, 'not a feature': 9 }, failedRuns: 1, sessions: 2, projects: 1, questions: 1, quizzes: 4, views: 0, aiCalls: 5, tokens: 1200, costUsd: 0.0123, savedSessions: 2, savedRepoWikis: 1, savedConcepts: 7 };
+    f.remote.usage = { from: '2026-11-25', to: '2026-12-01', days: 7, timeZone: 'Asia/Seoul', generatedAt: '2026-12-01T00:00:00+00:00', members: [{ userId: ALICE, email: 'alice@example.test', ...member }] };
+    const ok = await f.req('/api/members/usage?days=7&tz=Asia/Seoul', 'bob-token');
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({ from: '2026-11-25', days: 7, members: [{ email: 'alice@example.test', activeDays: 2, daily: [3, 0, 0, 0, 1, 0, 0], runs: { session_wiki: 2 }, saved: { sessions: 2, repoWikis: 1, concepts: 7 } }] });
+    const sent = f.remote.calls.filter((call) => call.url.pathname === '/rest/v1/rpc/vt_admin_usage').at(-1)!;
+    expect(sent.body).toEqual({ period_days: 7, time_zone: 'Asia/Seoul' });
+    expect(sent.headers.get('authorization')).toBe('Bearer bob-token');
+    // 고를 수 없는 기간은 거절하고, 알 수 없는 시간대는 UTC 로 날짜를 나눈다.
+    expect((await f.req('/api/members/usage?days=8', 'bob-token')).status).toBe(422);
+    expect((await f.req('/api/members/usage?tz=..%2Fnope', 'bob-token')).status).toBe(200);
+    expect(f.remote.calls.at(-1)!.body).toEqual({ period_days: 30, time_zone: 'UTC' });
+    // 형식이 다른 응답은 화면에 넘기지 않는다.
+    f.remote.usage = { members: [{ email: 'alice@example.test', question: '합성 질문 원문' }] };
+    const invalid = await f.req('/api/members/usage', 'bob-token');
+    expect(invalid.status).toBe(502);
+    expect(await invalid.text()).not.toContain('합성 질문 원문');
   });
 
   it('로컬 소유자는 기기 설정을 관리해도 회원 승인 권한을 얻지 않는다', async () => {

@@ -86,7 +86,7 @@ export function SessionPage() {
             <span>{s.models.join(', ')}</span>
             {s.gitBranch && <span className="mono">{s.gitBranch}</span>}
           </div>
-          <div className="mono small muted">{s.filePath}</div>
+          <div className="mono small muted">{s.uploaded ? ko.upload.sessionFile(s.filePath.split(/[\\/]/).pop() ?? '') : s.filePath}</div>
           <div className="small">
             <Link to={`/projects/${s.projectId}?tab=wiki`}>{ko.repo.sessionLink} →</Link>
             {' · '}<Link to={`/knowledge?projectId=${encodeURIComponent(s.projectId)}`}>{ko.analysis.knowledgeLink} →</Link>

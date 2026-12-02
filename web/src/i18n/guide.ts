@@ -18,8 +18,9 @@ import { ko } from './ko';
  * - member: 이메일 회원 로그인
  * - pending: AI 사용 승인 대기
  * - technical: 기술 정보를 보는 사람 (useTechnicalDetails)
+ * - upload: 내 컴퓨터의 기록을 올릴 수 있는 사람 (me.canUpload)
  */
-export type GuideAudience = 'installation' | 'ownKey' | 'accountSelect' | 'accountCards' | 'signedIn' | 'member' | 'pending' | 'technical';
+export type GuideAudience = 'installation' | 'ownKey' | 'accountSelect' | 'accountCards' | 'signedIn' | 'member' | 'pending' | 'technical' | 'upload';
 export type GuideViewer = Record<GuideAudience, boolean>;
 
 export interface GuideItem {
@@ -86,6 +87,7 @@ export const guideSections: GuideSection[] = [
           { name: ko.nav.guide, what: '지금 보고 있는 이 안내예요. 로그인한 계정에서 보이는 메뉴와 버튼만 모았어요.', tip: '버튼이 무슨 일을 하는지 헷갈리면 위의 찾기 칸에 버튼 이름을 넣어 보세요.' },
           { name: ko.nav.accounts, what: 'AI 코딩 도구로 작업했던 폴더(프로젝트) 목록이에요. 여기서 프로젝트 › 세션 순서로 들어가 대화 기록과 분석 문서를 봐요.', tip: '내가 한 작업을 다시 보고 싶을 때 가장 먼저 여는 곳이에요.' },
           { name: ko.knowledge.nav, what: '모든 대화 분석에서 나온 개념과 내가 푼 문제·질문을 모은 나만의 지식 위키예요.', tip: '복습하거나, 아직 안 풀어 본 개념을 문제로 확인하고 싶을 때 여세요.' },
+          { name: ko.nav.upload, what: '내 컴퓨터에 있는 AI 코딩 도구의 대화 기록 파일을 이 서버에 올려요. 올린 기록은 나에게만 보이고, 서버에 있는 기록과 같은 화면으로 볼 수 있어요.', tip: '이 서버에서 작업한 적이 없거나 다른 컴퓨터에서 한 작업을 보고 싶을 때 쓰세요. 아래 “기록 올리기” 절에 자세히 있어요.', show: 'upload' },
           { name: ko.nav.sources, what: '이 앱이 대화 기록을 읽어 올 위치와 설명을 쓸 AI를 정해요.', tip: '대부분 기본값 그대로 쓰면 돼요. 기록이 보이지 않거나 OpenRouter 키를 바꿀 때만 열어 보세요.', show: 'installation' },
           { name: `${ko.nav.accountSelect} 선택 칸`, what: '볼 수 있는 계정 중 하나를 고르면 그 계정의 프로젝트 목록으로 바로 이동해요.', show: 'accountSelect' },
           { name: '톱니바퀴 (설정)', what: '화면 색상, 글씨 크기, 정보 밀도, 설명 난이도를 바꾸는 창을 열어요.', tip: '글씨가 작거나 설명이 너무 어렵거나 쉬우면 여기서 바꾸세요. 아래 “설정” 절에 자세히 있어요.' },
@@ -143,6 +145,36 @@ export const guideSections: GuideSection[] = [
           { name: '프로젝트 목록', what: '프로젝트 이름, 폴더 경로, 사용한 도구, 세션 수, 마지막 활동 시각을 보여 줘요. 이름을 누르면 프로젝트 화면이 열려요.', tip: '최근에 작업한 프로젝트를 찾을 땐 ‘마지막 활동’을 보세요.' },
           { name: ko.projects.folderMissing, what: '기록은 남아 있지만 그 폴더가 지금은 없을 때 붙어요. 대화 기록은 그대로 볼 수 있어요.' },
           { name: ko.projects.summaryTitle, what: `모든 프로젝트의 세션 수, 내 메시지 수, 만들고 고친 파일 수, 설치한 패키지, 커밋 수를 합쳐 보여 줘요. ‘${ko.projects.topConcepts}’도 함께 보여요.`, tip: '그동안 얼마나 만들었는지 한눈에 보고 싶을 때 좋아요.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'upload',
+    title: ko.upload.title,
+    where: `위쪽 메뉴 ‘${ko.nav.upload}’`,
+    intro: '내 컴퓨터에 있는 대화 기록 파일을 올리고, 프로젝트에 저장소 주소를 연결하면 서버에 기록과 코드가 없어도 세션 분석과 레포 위키를 쓸 수 있어요. 올린 기록은 올린 본인에게만 보여요.',
+    parts: [
+      {
+        title: '기록 올리기',
+        items: [
+          { name: ko.upload.whereTitle, what: `${Object.values(ko.provider).join(', ')}가 기록을 두는 폴더 경로를 운영체제별로 보여 줘요. ‘${ko.upload.copyPath}’를 누르면 경로가 복사돼요.`, tip: '기록 폴더는 보통 숨겨져 있어요. 복사한 경로를 폴더 선택 창에 붙여 넣는 방법이 표 아래에 적혀 있어요.', show: 'upload' },
+          { name: ko.upload.pickFolder, what: '기록 폴더를 통째로 골라요. 그 안에서 대화 기록 파일만 골라내고 나머지 파일은 올리지 않아요. 폴더를 끌어다 놓아도 돼요.', tip: '여러 프로젝트의 기록을 한 번에 올릴 때 좋아요. 올리기 전에 폴더별로 뺄 것을 고를 수 있어요.', show: 'upload' },
+          { name: ko.upload.pickFiles, what: '대화 기록 파일(.jsonl, .json)을 하나씩 골라요. 기록 폴더를 zip 파일 하나로 묶었다면 그 zip 을 골라도 돼요. 브라우저가 zip 을 풀어 대화 기록 파일만 골라내요.', tip: '특정 대화 몇 개만 올리고 싶을 때, 또는 다른 컴퓨터에서 묶어 온 zip 을 올릴 때 쓰세요.', show: 'upload' },
+          { name: ko.upload.start(0).replace('0개', 'N개'), what: `목록에서 체크한 폴더의 기록을 올려요. 지원하지 않는 형식은 건너뛰고 ‘${ko.upload.skippedTitle}’에 이유를 보여 줘요. 같은 대화를 다시 올리면 새 내용으로 바꿔요.`, tip: `다 올라가면 ‘${ko.upload.open}’를 눌러 프로젝트 목록으로 가세요.`, show: 'upload' },
+          { name: ko.upload.usageTitle, what: '지금까지 올린 기록의 크기와 올릴 수 있는 한도를 보여 줘요.', show: 'upload' },
+          { name: ko.upload.deleteAll, what: '내가 올린 대화 기록과 받아 온 저장소 코드를 서버에서 모두 지워요. 되돌릴 수 없어요.', tip: `대화 하나만 지우려면 프로젝트 화면의 ‘${ko.repo.sessionsTab}’ 탭에서 그 줄의 ‘${ko.upload.deleteSession}’를 누르세요.`, show: 'upload' },
+        ],
+      },
+      {
+        title: '저장소 연결 (올린 기록으로 만든 프로젝트)',
+        items: [
+          { name: ko.upload.repo.link, what: '올린 기록에는 코드가 없어요. 프로젝트 화면 위쪽에 저장소 주소(github.com, gitlab.com)를 넣으면 코드를 받아 와서 레포 위키·주요 기능·사용 방법을 만들 수 있게 돼요. 받아 온 코드는 읽기만 하고 실행하지 않아요.', tip: `연결한 뒤 ‘${ko.repo.build}’를 눌러 보세요.`, show: 'upload' },
+          { name: ko.upload.repo.privateTitle, what: `비공개 저장소는 주소 아래의 이 칸을 펼쳐 ‘${ko.upload.repo.tokenLabel}’을 함께 넣어요. 토큰은 그 저장소를 읽어도 된다는 허락을 담은 긴 글자예요. 코드를 받아 오는 데만 쓰고 저장하지 않아요.`, tip: '그 저장소만 읽을 수 있고 만료일이 짧은 토큰을 새로 만들어 쓰세요. 만드는 위치는 칸 안에 적혀 있어요. 비공개 저장소의 코드도 서버에 사본으로 남고 레포 위키를 만들 때 일부가 AI에 전달된다는 점을 알고 연결하세요.', show: 'upload' },
+          { name: ko.upload.repo.zipTitle, what: `저장소 주소가 없거나 넣기 어려울 때 코드를 zip 파일 하나로 올려요. ‘${ko.upload.repo.zipPick}’로 고르면 바로 올라가고, 서버가 풀어서 주소로 연결한 것과 똑같이 써요.`, tip: `GitHub 의 Code → Download ZIP 으로 받은 파일이나 프로젝트 폴더를 압축한 파일이면 돼요. 코드가 바뀌면 ‘${ko.upload.repo.zipAgain}’로 새 파일을 올리세요.`, show: 'upload' },
+          { name: ko.upload.repo.refresh, what: '같은 주소에서 최신 코드를 다시 받아요.', tip: `저장소에 새로 올린 변경이 있을 때 누르고, 이어서 레포 위키의 ‘${ko.repo.update}’를 누르세요. “${ko.upload.repo.tokenUsed}”이라고 적힌 저장소는 토큰을 다시 넣어야 해요.`, show: 'upload' },
+          { name: ko.upload.repo.unlink, what: '저장소 연결을 끊고 받아 온 코드를 서버에서 지워요. 대화 기록은 그대로 남아요.', show: 'upload' },
+          { name: ko.upload.repo.need, what: `프로젝트 목록에서 아직 저장소를 연결하지 않은 올린 기록 프로젝트에 붙어요. 연결하면 “${ko.upload.repo.linked}”으로 바뀌어요. 연결하지 않아도 세션 분석은 할 수 있어요.`, show: 'upload' },
         ],
       },
     ],
@@ -481,6 +513,7 @@ export const guideFaq: GuideFaq[] = [
   { q: '“AI 사용 승인 대기 중”이라고 나와요.', a: `AI 사용이 승인되어야 AI 설명을 쓸 수 있어요. 그동안에도 대화 기록과 작업 기록은 볼 수 있어요. 승인 소식을 들었다면 ${ko.start.nav} 화면의 ‘${ko.start.checkApproval}’을 누르세요.`, show: 'pending' },
   { q: '분석이나 위키 작성이 실패했어요.', a: `실패 이유가 화면에 함께 나와요. 잠시 뒤 ‘${ko.aiUnified.rerun}’나 ‘${ko.repo.rewrite}’를 눌러 보세요. AI를 쓸 수 없는 상태라면 그 이유를 알려 주고, 정해진 설명으로 대신 채우지 않아요.` },
   { q: `‘${ko.nav.accounts}’에 아무것도 보이지 않아요.`, a: `${Object.values(ko.provider).join(', ')} 같은 AI 코딩 도구로 이 기기(또는 접속한 서버 계정)에서 작업한 기록이 있어야 보여요. AI 코딩 도구로 작업을 한 번 한 뒤 다시 열어 보세요.` },
+  { q: '이 서버에서 작업한 적이 없어요. 다른 컴퓨터의 기록도 볼 수 있나요?', a: `네. ‘${ko.nav.upload}’에서 내 컴퓨터의 대화 기록 파일을 올리면 돼요. 올린 기록으로 프로젝트가 만들어지면 프로젝트 화면에서 저장소 주소를 연결하거나 코드 zip 파일을 올려 레포 위키까지 만들 수 있어요(비공개 저장소는 액세스 토큰을 함께 넣어요). 올린 파일은 나에게만 보이고 언제든 지울 수 있어요.`, show: 'upload' },
   { q: '내가 만든 앱의 사용 설명서도 만들 수 있나요?', a: `네. 레포 위키를 만든 뒤 ‘${ko.repo.views.usage}’ 탭에서 ‘${ko.usage.analyze}’를 누르면, 이 사용 방법과 같은 모양으로 화면별 버튼이 하는 일과 쓰면 좋은 때를 정리해 줘요. 운영자·관리자 기능은 넣지 않고, 항목마다 어느 코드를 보고 썼는지 근거를 함께 보여 줘요.` },
   { q: '내 학습 기록은 누가 볼 수 있나요?', a: '내 지식, 내가 한 질문, 풀어 본 문제는 다른 회원에게 보이지 않아요. 같은 계정으로 로그인하면 다른 기기에서도 이어서 볼 수 있어요.', show: 'member' },
 ];

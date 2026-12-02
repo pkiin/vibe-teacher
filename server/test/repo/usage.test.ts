@@ -142,7 +142,7 @@ async function setup() {
   const paths = resolvePaths(path.join(tmp, 'state'));
   const store = new ConfigStore(paths); await store.load();
   const storage = new WikiStorage(paths.home);
-  const index = { getProjectIds: (id: string) => [id] } as unknown as SessionIndex;
+  const index = { getProjectIds: (id: string) => [id], repoRoot: (p: { rootPath: string }) => p.rootPath } as unknown as SessionIndex;
   const enrich = new EnrichService({ store, paths, providerOverride: provider });
   let revision = 'r1';
   let built = true;

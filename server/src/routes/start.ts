@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { Hono } from 'hono';
-import { MemberUpdateSchema, OnboardingRequestSchema, type OnboardingProfile } from '@vibe-teacher/shared';
+import { ADMIN_USAGE_DAYS, MemberUpdateSchema, OnboardingRequestSchema, type AdminUsageDays, type OnboardingProfile } from '@vibe-teacher/shared';
+import { loadAdminUsage, usageTimeZone } from '../cloud/admin-usage';
 import { learnerIdFor } from '../learner/service';
 import { WikiStorage } from '../storage/store';
 import { currentUser, HttpError, parseBody, requireAdmin, requireJson, type AppDeps, type AppEnv } from './deps';
@@ -30,7 +31,15 @@ export function membersRoutes(deps: AppDeps): Hono<AppEnv> {
   app.get('/accounts', async (c) => {
     adminClient(requireAdmin(c));
     await deps.index.ensureFresh();
-    return c.json(deps.index.getAccounts());
+    // 올린 기록 계정은 올린 본인만 본다. 회원에게 연결할 OS 계정 목록에 싣지 않는다
+    return c.json(deps.index.getAccounts().filter((a) => a.kind !== 'upload'));
+  });
+  // 사용 현황: 회원별 활동 횟수와 날짜만 돌려준다. 내용(질문·답·프로젝트 이름)은 SQL 함수가 싣지 않는다
+  app.get('/usage', async (c) => {
+    const client = adminClient(requireAdmin(c));
+    const days = Number(c.req.query('days') ?? 30);
+    if (!(ADMIN_USAGE_DAYS as readonly number[]).includes(days)) throw new HttpError(422, 'invalid_query', `days 는 ${ADMIN_USAGE_DAYS.join('·')} 중 하나여야 합니다`);
+    return c.json(await loadAdminUsage(client, days as AdminUsageDays, usageTimeZone(c.req.query('tz'))));
   });
   app.put('/', async (c) => {
     const client = adminClient(requireAdmin(c));

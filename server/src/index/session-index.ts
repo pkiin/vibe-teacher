@@ -16,7 +16,9 @@ import { isInside, normalizePath, pathExists, realpathSafe, safeStat } from '../
 import { decodeKey, encodeKey, shortId } from '../lib/hash';
 import { OTHER_ACCOUNT_ID, discoverAccounts, otherAccount } from './accounts';
 import { loadIndexCache, saveIndexCache, type IndexCacheEntry } from './cache';
-import { normalizeRoot, projectIdFor, projectNameFor } from './project-id';
+import { normalizeRoot, projectIdFor, projectNameFor, uploadProjectIdFor } from './project-id';
+import { recordedName, recordedRoot } from '../lib/path-style';
+import type { UploadAccountInfo, UploadStore } from '../upload/store';
 
 export interface SessionIndexOptions {
   adapters: HistoryAdapter[];
@@ -27,6 +29,8 @@ export interface SessionIndexOptions {
   currentHome?: string;
   env?: NodeJS.ProcessEnv;
   log?: (msg: string) => void;
+  /** 사용자가 올린 기록. 주인마다 계정 하나로 싣고, 기록에 남은 경로를 서버 경로로 다루지 않는다 */
+  uploads?: UploadStore;
 }
 
 export function sourceIdFor(provider: Provider, p: string): string {
@@ -57,6 +61,7 @@ export class SessionIndex {
   private sessions = new Map<string, SessionSummary>();
   private projects = new Map<string, Project>();
   private projectAliases = new Map<string, string>();
+  private uploadAccounts = new Map<string, UploadAccountInfo>();
   private loaded = new Map<string, LoadedEntry>();
   private lastRescanAt = 0;
   private rescanning: Promise<RescanResponse> | null = null;
@@ -140,6 +145,19 @@ export class SessionIndex {
       });
     }
 
+    // 올린 기록: 주인마다 계정 하나, 도구마다 앱 저장소 안의 소스 하나
+    const uploads = new Map<string, UploadAccountInfo>();
+    for (const info of this.opts.uploads ? await this.opts.uploads.accounts() : []) {
+      if (accountMap.has(info.accountId)) continue;
+      uploads.set(info.accountId, info);
+      accountMap.set(info.accountId, { id: info.accountId, username: info.label, homePath: '', isCurrent: false, readable: 'ok', sourceCount: 0, sessionCount: 0, projectCount: 0, kind: 'upload' });
+      for (const source of info.sources) {
+        const adapter = this.adapterFor(source.provider);
+        if (!adapter) continue;
+        candidates.push({ id: sourceIdFor(source.provider, source.path), accountId: info.accountId, provider: source.provider, path: normalizePath(source.path), label: `올린 기록 · ${adapter.label}`, kind: 'upload', enabled: true });
+      }
+    }
+
     // 2) realpath 기준 중복 제거 (기본 경로 우선)
     const seen = new Map<string, Source>();
     for (const c of candidates) {
@@ -182,6 +200,11 @@ export class SessionIndex {
     const aliases = new Map<string, string>();
     const hiddenRoot = this.opts.hiddenRoot ? await realpathSafe(this.opts.hiddenRoot) : '';
     for (const [key, summary] of nextSessions) {
+      // 올린 기록의 폴더는 기록한 컴퓨터의 경로다. 서버에서 찾거나 실제 경로로 바꾸지 않는다 (finalize 에서 정한 값 그대로)
+      if (uploads.has(summary.accountId)) {
+        aliases.set(summary.projectId, summary.projectId);
+        continue;
+      }
       const original = normalizeRoot(summary.projectRoot);
       let root = roots.get(original);
       if (root === undefined) {
@@ -203,15 +226,21 @@ export class SessionIndex {
     for (const s of nextSessions.values()) {
       let p = nextProjects.get(s.projectId);
       if (!p) {
-        p = {
-          id: s.projectId,
-          accountId: s.accountId,
-          rootPath: normalizeRoot(s.projectRoot),
-          name: projectNameFor(s.projectRoot),
-          exists: false,
-          providers: [],
-          sessionCount: 0,
-        };
+        const upload = uploads.get(s.accountId);
+        if (upload) {
+          const repo = upload.links[s.projectId];
+          p = { id: s.projectId, accountId: s.accountId, rootPath: s.projectRoot, name: recordedName(s.projectRoot), exists: !!repo, providers: [], sessionCount: 0, origin: 'upload', ...(repo ? { repo } : {}) };
+        } else {
+          p = {
+            id: s.projectId,
+            accountId: s.accountId,
+            rootPath: normalizeRoot(s.projectRoot),
+            name: projectNameFor(s.projectRoot),
+            exists: false,
+            providers: [],
+            sessionCount: 0,
+          };
+        }
         nextProjects.set(p.id, p);
       }
       p.sessionCount += 1;
@@ -220,7 +249,7 @@ export class SessionIndex {
       if (at && (!p.lastActivityAt || at > p.lastActivityAt)) p.lastActivityAt = at;
     }
     for (const p of nextProjects.values()) {
-      p.exists = p.rootPath !== '(unknown)' && (await pathExists(p.rootPath));
+      if (p.origin !== 'upload') p.exists = p.rootPath !== '(unknown)' && (await pathExists(p.rootPath));
     }
 
     // 5) 계정 집계
@@ -247,6 +276,7 @@ export class SessionIndex {
     this.sessions = nextSessions;
     this.projects = nextProjects;
     this.projectAliases = aliases;
+    this.uploadAccounts = uploads;
     this.loaded.clear();
     this.lastRescanAt = Date.now();
     return {
@@ -259,15 +289,18 @@ export class SessionIndex {
   }
 
   private finalize(draft: SessionDraft, source: Source): SessionSummary {
-    const root = normalizeRoot(draft.projectRoot);
+    const upload = source.kind === 'upload';
+    // 올린 기록은 다른 컴퓨터(다른 운영체제일 수도 있다)의 경로라 서버의 path 로 풀지 않는다
+    const root = upload ? recordedRoot(draft.projectRoot) : normalizeRoot(draft.projectRoot);
     return {
       ...draft,
       key: sessionKeyFor(source.provider, draft.filePath),
       provider: source.provider,
       sourceId: source.id,
       accountId: source.accountId,
-      projectId: projectIdFor(source.accountId, root),
+      projectId: upload ? uploadProjectIdFor(source.accountId, root) : projectIdFor(source.accountId, root),
       projectRoot: root,
+      ...(upload ? { uploaded: true, isLive: false } : {}),
     };
   }
 
@@ -310,6 +343,7 @@ export class SessionIndex {
   }
 
   private isHidden(summary: SessionSummary): boolean {
+    if (summary.uploaded) return false;
     return !!this.opts.hiddenRoot && summary.projectRoot !== '(unknown)' && isInside(this.opts.hiddenRoot, summary.projectRoot);
   }
 
@@ -339,6 +373,18 @@ export class SessionIndex {
 
   getProject(id: string): Project | undefined {
     return this.projects.get(this.projectAliases.get(id) ?? id);
+  }
+
+  /**
+   * 이 프로젝트의 코드를 읽을 서버 폴더. 서버에 있는 프로젝트는 작업 폴더, 올린 기록 프로젝트는 연결해 받아 둔 저장소다.
+   * 올린 기록에 남은 경로(rootPath)는 올린 사람이 정할 수 있는 값이므로 절대 서버 경로로 읽지 않는다.
+   * 저장소를 연결하기 전에는 앱 저장소 안의 아직 없는 폴더를 돌려준다 (스캔 결과는 '없음').
+   */
+  repoRoot(project: Pick<Project, 'id' | 'accountId' | 'rootPath' | 'origin'>): string {
+    if (project.origin !== 'upload') return project.rootPath;
+    const upload = this.uploadAccounts.get(project.accountId);
+    if (!upload || !this.opts.uploads) throw new Error('올린 기록 프로젝트의 저장소 위치를 찾을 수 없습니다');
+    return this.opts.uploads.repoTree(upload.dir, project.id);
   }
 
   /** 대표 ID 우선. 예전 링크와 프로젝트별 저장 기록을 읽을 때 함께 사용한다. */

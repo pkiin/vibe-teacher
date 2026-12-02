@@ -139,6 +139,8 @@ export interface AuthMeResponse {
   canManageInstallation?: boolean;
   /** 노트북 설치에서 설치를 관리하는 사용자에게만: OpenRouter 키의 출처 (키 자체는 보내지 않음) */
   openRouterKey?: OpenRouterKeySource;
+  /** 내 컴퓨터의 대화 기록을 올리고 저장소 주소를 연결할 수 있는지 */
+  canUpload?: boolean;
 }
 
 export interface LoginRequest {

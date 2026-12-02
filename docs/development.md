@@ -27,6 +27,18 @@ chmod 600 .env
 
 일반 개발자도 `.env` 하나로 실행할 수 있습니다. **코드를 개발하는 권한과 Supabase 회원 관리 권한은 별개**입니다. 관리자 본인의 AI 키나 DB 관리 명령이 필요할 때만 [`.env.admin.example`](../.env.admin.example)을 `.env.admin`으로 복사하고, [관리자 설정](deployment.md#환경파일과-실행-방식)을 적용합니다.
 
+### npm 보안 경고가 나올 때
+
+`npm install` 뒤에 취약점 경고가 나오면 `npm audit fix`까지만 실행하고, **`npm audit fix --force`는 실행하지 마세요.**
+
+`--force`는 `mem0ai`를 `3.3.1`에서 `1.0.39`로 **낮춥니다.** 경고는 `mem0ai` 안에 따로 들어 있는 zod 3에 대한 것인데, zod 3에는 고친 버전이 없어서 npm이 zod를 쓰지 않던 옛 `mem0ai`를 고르기 때문입니다. `1.0.39`에는 이 앱이 쓰는 `mem0ai/oss`가 없어 `npm run typecheck`와 `npm test`가 `mem0ai/oss`를 찾지 못한다는 오류로 실패하고, 기존 방식의 mem0 기억 검색이 동작하지 않습니다. 앱이 직접 쓰는 zod와 hono는 `npm audit fix`만으로 올라갑니다.
+
+이미 실행했다면 아래 명령으로 되돌립니다. `server/package.json`의 `mem0ai`가 다시 `3.3.1`이 되는지 확인하세요.
+
+```bash
+npm install mem0ai@3.3.1 --save-exact -w server
+```
+
 ## 개발용 환경변수
 
 개인 개발 환경에서는 `.env.example`의 `local`을 유지합니다. `shared`·`ssh`는 여러 사용자가 접속하는 서버의 기록 접근 방식입니다.
@@ -149,11 +161,11 @@ npm workspaces 기반의 TypeScript 모노레포입니다.
 
 ```text
 shared/    도메인 타입, API DTO, LLM 출력 스키마 (zod)
-server/    Hono API: 도구별 기록 파서, 세션 인덱스, AI 분석·위키·학습·인증·저장소
+server/    Hono API: 도구별 기록 파서, 세션 인덱스, AI 분석·위키·학습·인증·저장소, 올린 기록과 저장소 받기·zip 풀기(upload)
 web/       Vite + React 19 UI (한국어), 화면 렌더링 테스트
 scripts/   개발 서버 실행, DB 준비, 관리자 통계 조회, 다중 계정 ACL, Windows 설치 묶음(package·release-lib·zip)
 docs/      설정·개발·로그인·서버 운영·기능·AI·Supabase 저장 문서
-supabase/  migrations(회원·승인·RLS·AI 호출 기록), tests(RLS 검증 SQL)
+supabase/  migrations(회원·승인·RLS·AI 호출 기록·관리자 사용 현황 집계 함수), tests(RLS 검증 SQL)
 ```
 
 세부 모듈 구조와 변경 시 지켜야 할 규칙은 [AGENT.md](../AGENT.md)에 있습니다. `plan.md`는 초기 설계이며 현재 동작은 코드와 사용자 문서를 기준으로 확인합니다.

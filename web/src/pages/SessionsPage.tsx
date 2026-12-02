@@ -1,5 +1,8 @@
 import { Navigate, useParams, useSearchParams } from 'react-router';
-import type { Account, Project, SessionSummary } from '@vibe-teacher/shared';
+import type { Account, Project, SessionSummary, UploadStatusResponse } from '@vibe-teacher/shared';
+import { useState } from 'react';
+import { apiDelete } from '../api/client';
+import { RepoLinkPanel } from '../components/RepoLinkPanel';
 import { Breadcrumb } from '../components/Layout';
 import { ErrorBox, Loading, Notice } from '../components/Notice';
 import { KnowledgeList } from '../components/KnowledgeList';
@@ -22,6 +25,16 @@ function ProjectSessions({ projectId }: { projectId: string }) {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'sessions' || params.get('tab') === 'knowledge' ? params.get('tab')! : 'wiki';
   const setTab = (t: string) => setParams({ tab: t }, { replace: true });
+  const uploaded = project.data?.origin === 'upload';
+  // 올린 기록은 올린 본인만 지운다
+  const upload = useApi<UploadStatusResponse>(uploaded ? '/api/uploads' : null, [uploaded]);
+  const mine = uploaded && upload.data?.accountId === project.data?.accountId;
+  const [deleteError, setDeleteError] = useState('');
+  const removeSession = async (s: SessionSummary) => {
+    if (!window.confirm(ko.upload.deleteSessionConfirm)) return;
+    setDeleteError('');
+    try { await apiDelete(`/api/uploads/sessions/${encodeURIComponent(s.key)}`); sessions.reload(); project.reload(); } catch (e) { setDeleteError((e as Error).message); }
+  };
 
   if (project.data && project.data.id !== projectId) return <Navigate replace to={{ pathname: `/projects/${project.data.id}`, search: params.toString() }} />;
 
@@ -35,7 +48,8 @@ function ProjectSessions({ projectId }: { projectId: string }) {
         ]}
       />
       <h1>{project.data?.name ?? ''}</h1>
-      <p className="muted mono small">{project.data?.rootPath}</p>
+      <p className="muted mono small">{uploaded && <span className="pill pill-blue">{ko.upload.pill}</span>}{project.data?.rootPath}</p>
+      {project.data && uploaded && <RepoLinkPanel project={project.data} onChange={project.reload} />}
       <Tabs
         tabs={[
           { id: 'wiki', label: ko.repo.tab },
@@ -48,7 +62,7 @@ function ProjectSessions({ projectId }: { projectId: string }) {
       {tab === 'wiki' && (
         <div className="tab-body">
           <SessionAnalysisIndex projectId={projectId} />
-          <RepoWikiView key={projectId} projectId={projectId} />
+          <RepoWikiView key={`${projectId}:${project.data?.repo?.fetchedAt ?? ''}`} projectId={projectId} />
         </div>
       )}
       {tab === 'knowledge' && (
@@ -61,6 +75,7 @@ function ProjectSessions({ projectId }: { projectId: string }) {
           {sessions.loading && <Loading />}
           {sessions.error && <ErrorBox error={sessions.error} onRetry={sessions.reload} />}
           {sessions.data && sessions.data.length === 0 && <Notice kind="warn">{ko.sessions.empty}</Notice>}
+          {deleteError && <p role="alert" className="notice notice-error">{deleteError}</p>}
           {sessions.data && sessions.data.length > 0 && (
             <table className="table">
               <thead>
@@ -71,11 +86,12 @@ function ProjectSessions({ projectId }: { projectId: string }) {
                   <th className="num">{ko.common.messages}</th>
                   <th className="num">{ko.common.toolCalls}</th>
                   <th>{ko.sessions.models}</th>
+                  {mine && <th aria-label={ko.upload.deleteSessionLabel} />}
                 </tr>
               </thead>
               <tbody>
                 {sessions.data.map((s) => (
-                  <SessionRow key={s.key} s={s} />
+                  <SessionRow key={s.key} s={s} deleteColumn={!!mine} {...(mine && s.uploaded ? { onDelete: () => void removeSession(s) } : {})} />
                 ))}
               </tbody>
             </table>

@@ -20,6 +20,8 @@ export interface Account {
   sessionCount: number;
   projectCount: number;
   lastActivityAt?: string;
+  /** upload: 사용자가 직접 올린 기록을 모은 계정 (서버의 홈 디렉터리가 아님). 없으면 홈 디렉터리 계정 */
+  kind?: 'home' | 'upload';
 }
 
 export interface Source {
@@ -28,7 +30,8 @@ export interface Source {
   provider: Provider;
   path: string;
   label: string;
-  kind: 'default' | 'custom';
+  /** upload: 사용자가 올린 기록을 앱 저장소에 둔 위치 (설정 화면에서 켜고 끄지 않는다) */
+  kind: 'default' | 'custom' | 'upload';
   enabled: boolean;
 }
 
@@ -50,6 +53,35 @@ export interface Project {
   sessionCount: number;
   lastActivityAt?: string;
   note?: string;
+  /**
+   * upload: 올린 기록으로 만든 프로젝트. rootPath 는 기록한 컴퓨터의 경로(표시용)일 뿐 서버 경로가 아니다.
+   * 코드는 연결한 저장소(repo)에서만 읽고, exists 는 저장소를 받아 왔는지를 뜻한다.
+   */
+  origin?: 'local' | 'upload';
+  repo?: ProjectRepoLink;
+}
+
+/**
+ * 올린 기록 프로젝트의 코드 사본. 저장소 주소로 받아 왔거나(url·host) 코드 zip 파일을 직접 올린 것(archiveName)이다.
+ * 어느 쪽이든 서버에 풀어 둔 사본만 읽는다.
+ */
+export interface ProjectRepoLink {
+  /** 정리한 저장소 주소 (https://github.com/owner/name). zip 파일로 올린 코드에는 없다 */
+  url?: string;
+  host?: 'github' | 'gitlab';
+  /** zip 파일로 올린 코드면 그 파일 이름 (보여 주기용). 다시 받을 주소가 없으므로 새 zip 을 올려 바꾼다 */
+  archiveName?: string;
+  /** 요청한 브랜치·태그·커밋. 없으면 기본 브랜치 */
+  ref?: string;
+  /** 받아 온 커밋 (압축 파일이 알려 준 경우) */
+  head?: string;
+  fetchedAt: string;
+  files: number;
+  bytes: number;
+  /** 크기·개수 상한이나 비밀 파일 규칙으로 풀지 않은 파일 수 */
+  skipped: number;
+  /** 액세스 토큰으로 받아 온 저장소(비공개 저장소). 토큰은 저장하지 않으므로 다시 받을 때 다시 넣어야 한다 */
+  tokenUsed?: boolean;
 }
 
 export interface SessionCounts {
@@ -82,6 +114,8 @@ export interface SessionSummary {
   toolVersion?: string;
   isLive?: boolean;
   parseWarnings?: string[];
+  /** 사용자가 올린 기록. filePath 는 앱 저장소 안의 사본이고 projectRoot 는 기록한 컴퓨터의 경로다 */
+  uploaded?: boolean;
 }
 
 export type MessageRole =

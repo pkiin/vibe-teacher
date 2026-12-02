@@ -91,6 +91,8 @@ export class CloudClient {
       if (response.status === 401 || response.status === 403) throw new CloudError(response.status, 'cloud_unauthorized', '로그인 정보 또는 접근 권한을 확인하세요');
       if (route.startsWith('/auth/v1/resend')) throw new CloudError(400, 'confirmation_resend_failed', '인증 메일을 요청하지 못했습니다. 이메일 주소를 확인하고, 이미 인증을 마쳤다면 로그인해 주세요');
       if (route.startsWith('/auth/')) throw new CloudError(400, 'auth_failed', '이메일과 비밀번호를 확인하세요. 가입 후에는 이메일 인증이 필요할 수 있습니다');
+      // 마이그레이션을 적용하지 않아 SQL 함수가 없을 때 (PostgREST 404). 어떤 함수인지는 부른 쪽이 안내한다.
+      if (response.status === 404 && route.startsWith('/rest/v1/rpc/')) throw new CloudError(503, 'cloud_function_missing', 'Supabase에 필요한 SQL 함수가 없습니다. 관리자에게 마이그레이션 적용을 요청하세요');
       throw new CloudError(503, 'cloud_storage_error', 'Supabase 저장소를 사용할 수 없습니다. 관리자에게 마이그레이션과 권한 설정 확인을 요청하세요');
     }
     const text = await response.text();

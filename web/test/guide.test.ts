@@ -11,7 +11,7 @@ import { Layout } from '../src/components/Layout';
 /** 일반 회원: 승인됨, 설치 관리 권한 없음, 완전 비개발자 수준, 계정 하나 */
 const member = { mode: 'supabase', authenticated: true, deployment: 'shared', approved: true, reader: { readerLevel: 'non-dev', chosen: true } } as unknown as AuthMeResponse;
 /** 노트북 설치 소유자: 승인 대기, 키 없음, 주니어 수준 */
-const owner = { ...member, deployment: 'local', approved: false, canManageInstallation: true, openRouterKey: 'none', reader: { readerLevel: 'junior', chosen: true } } as unknown as AuthMeResponse;
+const owner = { ...member, deployment: 'local', approved: false, canManageInstallation: true, openRouterKey: 'none', canUpload: true, reader: { readerLevel: 'junior', chosen: true } } as unknown as AuthMeResponse;
 const account = (id: string, readable: Account['readable'] = 'ok') => ({ id, username: id, readable, sessionCount: 1 }) as unknown as Account;
 const state = vi.hoisted(() => ({ me: null as unknown as AuthMeResponse, accounts: [] as Account[] }));
 state.me = member;
@@ -27,7 +27,7 @@ const render = (me: AuthMeResponse = member, accounts: Account[] = [account('a')
 /** 안내 항목 이름으로 그려졌는지 (설명 문장 속에 같은 말이 있어도 헷갈리지 않게) */
 const hasItem = (html: string, name: string) => html.includes(`<span class="guide-name">${name}</span>`);
 /** 권한·설정에 따라 보이는 항목 */
-const gated = [ko.nav.sources, `${ko.nav.accountSelect} 선택 칸`, '계정 카드', ko.start.checkApproval, ko.openRouterKey.save, ko.aiUnified.preview];
+const gated = [ko.nav.sources, `${ko.nav.accountSelect} 선택 칸`, '계정 카드', ko.start.checkApproval, ko.openRouterKey.save, ko.aiUnified.preview, ko.nav.upload, ko.upload.pickFolder, ko.upload.repo.link, ko.upload.repo.privateTitle, ko.upload.repo.zipTitle];
 /** 안내에 쓰인 모든 문장 */
 const allTexts = () => [
   ...guideSteps.flatMap((s) => [s.title, s.text]),
@@ -100,6 +100,7 @@ describe('사용 방법 탭', () => {
       ko.start.copy, ko.start.edit, ko.repo.update, ko.repo.preview, ko.feature.analyze, ko.session.tabs.messages, ko.session.tabs.built, ko.common.copyAll,
       ko.aiUnified.rerun, ko.wiki.simpler, ko.wiki.deeper, ko.understanding.known, ko.understanding.unsure, ko.help.examples, ko.quiz.dontKnow, ko.quiz.skip,
       ko.knowledge.wrong, ko.knowledge.dashboard.title, ko.memory.search, ko.settings.fontSize, ko.reader.title, ko.guide.fromStartLink, ko.repo.views.usage!, ko.usage.analyze, ko.usage.labelSame,
+      ko.nav.upload, ko.upload.pickFolder, ko.upload.pickFiles, ko.upload.deleteAll, ko.upload.repo.link, ko.upload.repo.privateTitle, ko.upload.repo.zipTitle, ko.upload.repo.refresh, ko.upload.repo.unlink,
     ]) expect(names, label).toContain(label);
     for (const text of allTexts()) expect(text).not.toMatch(/undefined|\[object /);
     for (const s of guideSections) {

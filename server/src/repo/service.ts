@@ -205,7 +205,7 @@ export class RepoWikiService {
     // 이력·문장 레이어 읽기(회원 모드에서는 Supabase 왕복)와 저장소 변경 확인을 동시에 한다
     const [history, light, layer] = await Promise.all([
       this.history(project.id),
-      draft ? scanRepo(project.rootPath, { light: true }) : null,
+      draft ? scanRepo(this.opts.index.repoRoot(project), { light: true }) : null,
       draft ? this.layer(project.id, draft.revision, level) : null,
     ]);
     if (!draft) return { wiki: null, stale: false, staleReasons: [], history };
@@ -231,7 +231,7 @@ export class RepoWikiService {
   private async draft(project: Project): Promise<Draft> {
     const all = this.sessions(project.id, SESSION_MADE_LIMITS.sessions);
     const made = new Map<string, RepoSessionMade>();
-    const [scan, sessionDigests, saved, cached] = await Promise.all([scanRepo(project.rootPath), mapConcurrent(all.slice(0, MAX_SESSIONS), 6, async (summary): Promise<RepoSessionDigest | null> => {
+    const [scan, sessionDigests, saved, cached] = await Promise.all([scanRepo(this.opts.index.repoRoot(project)), mapConcurrent(all.slice(0, MAX_SESSIONS), 6, async (summary): Promise<RepoSessionDigest | null> => {
       const session = await this.opts.index.loadSession(summary.key);
       if (!session) return null;
       const [{ built }, snapshot, enrichment] = await Promise.all([
@@ -361,7 +361,7 @@ export class RepoWikiService {
     return withAiRun(this.opts.storage, { feature: 'repo_wiki', projectId: project.id, readerLevel: level }, signal, async (run) => {
       const base = { promptVersion: REPO_TEXT_VERSION, revision: draft.revision, level, inputHash, at: new Date().toISOString() };
       try {
-        const inspection = await inspectRepo({ root: project.rootPath, draft, files: materials.files, provider, level, signal, trace: run.trace });
+        const inspection = await inspectRepo({ root: this.opts.index.repoRoot(project), draft, files: materials.files, provider, level, signal, trace: run.trace });
         const inspected = inspection.text ? `=== 추가 파일 확인 질문과 답변 (코드 발췌에 근거한 보조 설명) ===\n${inspection.text}` : '';
         const knownText = known.length ? `=== 기존 주요 기능 id (같은 기능이면 같은 id를 다시 쓰세요) ===\n${JSON.stringify(known)}` : '';
         // 보완 호출의 시간·요금은 마지막에 한 번 더한다 (apply 가 생성 정보를 첫 호출 기준으로 다시 만들기 때문)
@@ -435,7 +435,7 @@ export class RepoWikiService {
         // 전체 자료를 다시 보내지 않고, 표마다 "이 표는 주요 기능 중 무엇과 관계가 있나요?"를 쓰는 줄 발췌와 함께 짧게 묻는다
         const unlinkedUsed = incompleteRepoDbTables(draft, wiki).unlinkedUsed;
         if (unlinkedUsed.length) {
-          const links = await askDbFeatureLinks({ root: project.rootPath, draft, wiki, tableIds: unlinkedUsed, files: materials.files, importers: materials.dbImporters ?? {}, provider, level, signal, trace: run.trace, newFeatures: !pick });
+          const links = await askDbFeatureLinks({ root: this.opts.index.repoRoot(project), draft, wiki, tableIds: unlinkedUsed, files: materials.files, importers: materials.dbImporters ?? {}, provider, level, signal, trace: run.trace, newFeatures: !pick });
           warnings.push(...links.warnings);
           if (links.output) {
             linkSources.push(...links.sources);

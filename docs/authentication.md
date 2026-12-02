@@ -26,7 +26,7 @@
 
 ## Supabase 최초 설정 (관리자 1회)
 
-1. Supabase 프로젝트의 SQL Editor에서 [`supabase/migrations/202611030001_accounts_and_storage.sql`](../supabase/migrations/202611030001_accounts_and_storage.sql)과 [`supabase/migrations/202611030002_ai_call_log.sql`](../supabase/migrations/202611030002_ai_call_log.sql)을 순서대로 한 번씩 실행합니다. 또는 관리자 `.env.admin`에 해당 프로젝트의 `VIBE_TEACHER_SUPABASE_DATABASE_URL`(Session pooler, 5432)을 넣고 `npm run accounts:setup`을 실행합니다. 준비 명령은 두 파일을 순서대로 적용하며, 이미 존재하는 표는 덮어쓰지 않고 없는 것만 만듭니다. 이미 회원 표를 만든 설치도 같은 명령(또는 두 번째 SQL 실행)으로 AI 호출 기록 표만 추가합니다. 기존 Auth 사용자는 회원 표에 추가되고, 이후 가입자는 자동 등록됩니다.
+1. Supabase 프로젝트의 SQL Editor에서 [`supabase/migrations/202611030001_accounts_and_storage.sql`](../supabase/migrations/202611030001_accounts_and_storage.sql), [`supabase/migrations/202611030002_ai_call_log.sql`](../supabase/migrations/202611030002_ai_call_log.sql), [`supabase/migrations/202612010001_admin_usage.sql`](../supabase/migrations/202612010001_admin_usage.sql)을 순서대로 한 번씩 실행합니다. 또는 관리자 `.env.admin`에 해당 프로젝트의 `VIBE_TEACHER_SUPABASE_DATABASE_URL`(Session pooler, 5432)을 넣고 `npm run accounts:setup`을 실행합니다. 준비 명령은 세 파일을 순서대로 적용하며, 이미 존재하는 표·함수는 덮어쓰지 않고 없는 것만 만듭니다. 이미 회원 표를 만든 설치도 같은 명령(또는 빠진 SQL만 실행)으로 AI 호출 기록 표와 [사용 현황](deployment.md#회원-사용-현황-관리자) 집계 함수만 추가합니다. 기존 Auth 사용자는 회원 표에 추가되고, 이후 가입자는 자동 등록됩니다.
 2. Authentication에서 이메일/비밀번호 로그인을 활성화합니다. **Authentication → URL Configuration**의 Site URL을 현재 앱 주소(로컬 사용 기본 `http://127.0.0.1:3318/`, 개발은 `http://127.0.0.1:3317/`, 배포 후에는 공용 서버의 HTTPS 주소)로 설정하고, Redirect URLs에는 각 설치에서 사용하는 주소를 추가합니다. 예: `http://127.0.0.1:3317/`, `http://localhost:3317/`, 빌드 실행용 `http://127.0.0.1:3318/`, 공용 서버의 `https://앱주소/`. 커스텀 포트는 실제 웹 포트를 등록하세요. 가입 요청은 브라우저의 웹 주소를 인증 후 복귀 주소로 전달합니다. 주소를 고정하려면 `.env`에 `VIBE_TEACHER_PUBLIC_URL`을 설정하고 같은 주소를 Redirect URLs에 등록합니다. 이메일 인증 링크로 인증을 마친 뒤 각 설치에서 이메일/비밀번호로 로그인합니다.
 3. 프로젝트의 publishable 키(기존 `anon` JWT도 지원)를 설치에 배포합니다. `service_role`, `sb_secret_`, PostgreSQL 암호는 사용자 설치에 넣지 않습니다.
 4. 관리자 본인도 회원가입한 뒤 SQL Editor에서 아래 SQL을 실행합니다. 다른 회원의 가입 정보로 관리자 권한을 지정하지 않도록 이메일을 확인하세요.
@@ -37,11 +37,11 @@ set is_admin = true, approved = true
 where user_id = (select id from auth.users where email = 'admin@example.com');
 ```
 
-관리자는 이 앱에서 회원가입한 본인 계정에 위 SQL로 권한을 지정합니다. Supabase 대시보드에 별도의 관리자 로그인 계정을 만들거나 Auth 사용자의 `role`·`is_super_admin`을 변경하지 않습니다. 로그인한 상태라면 앱의 "승인 상태 확인"을 누르거나 다시 로그인하면 회원 관리 메뉴가 표시됩니다.
+관리자는 이 앱에서 회원가입한 본인 계정에 위 SQL로 권한을 지정합니다. Supabase 대시보드에 별도의 관리자 로그인 계정을 만들거나 Auth 사용자의 `role`·`is_super_admin`을 변경하지 않습니다. 로그인한 상태라면 앱의 "승인 상태 확인"을 누르거나 다시 로그인하면 회원 관리·사용 현황 메뉴가 표시됩니다.
 
-`vt_members`는 본인만 읽을 수 있고, 승인·관리자 여부·OS 계정 연결은 회원이 직접 고칠 수 없습니다. 회원 관리는 관리자 여부를 다시 검사하는 SQL 함수만 사용합니다. `vt_documents`·`vt_events`에는 인증한 사용자 ID와 일치하는 행만 허용하는 [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)가 적용되며, 관리자도 다른 회원의 학습 행을 읽는 우회 정책은 없습니다. 서버는 Supabase의 `/auth/v1/user`로 사용자를 확인하고 HttpOnly 쿠키로 로그인·갱신 토큰을 관리합니다.
+`vt_members`는 본인만 읽을 수 있고, 승인·관리자 여부·OS 계정 연결은 회원이 직접 고칠 수 없습니다. 회원 관리는 관리자 여부를 다시 검사하는 SQL 함수만 사용합니다. `vt_documents`·`vt_events`에는 인증한 사용자 ID와 일치하는 행만 허용하는 [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)가 적용되며, 관리자도 다른 회원의 학습 행을 읽는 우회 정책은 없습니다. 관리자 메뉴의 [사용 현황](deployment.md#회원-사용-현황-관리자)은 관리자 여부를 다시 검사하는 SQL 함수(`vt_admin_usage`)가 회원별 활동을 **횟수와 날짜로만** 모아 돌려주는 것으로, 질문·답·문제 내용, 정답 여부, 프로젝트·세션 이름은 돌려주지 않고 표의 RLS도 바꾸지 않습니다. 서버는 Supabase의 `/auth/v1/user`로 사용자를 확인하고 HttpOnly 쿠키로 로그인·갱신 토큰을 관리합니다.
 
-RLS·승인·잠금·AI 호출 기록 권한의 SQL 검증은 두 마이그레이션을 적용한 **폐기 가능한 테스트 DB**에서만 실행합니다. 합성 회원의 삽입과 갱신은 마지막에 롤백합니다.
+RLS·승인·잠금·AI 호출 기록·사용 현황 권한의 SQL 검증은 세 마이그레이션을 적용한 **폐기 가능한 테스트 DB**에서만 실행합니다. 합성 회원의 삽입과 갱신은 마지막에 롤백합니다.
 
 ```bash
 psql -v ON_ERROR_STOP=1 "$TEST_DATABASE_URL" -f supabase/tests/rls.sql

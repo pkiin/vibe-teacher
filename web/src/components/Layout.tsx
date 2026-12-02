@@ -55,12 +55,18 @@ export function Layout({ children }: { children: ReactNode }) {
           <NavLink to="/knowledge" className={({ isActive }) => (isActive ? 'active' : '')}>
             {ko.knowledge.nav}
           </NavLink>
+          {me?.canUpload && (
+            <NavLink to="/upload" className={({ isActive }) => (isActive ? 'active' : '')}>
+              {ko.nav.upload}
+            </NavLink>
+          )}
           {me?.canManageInstallation && (
             <NavLink to="/sources" className={({ isActive }) => (isActive ? 'active' : '')}>
               {ko.nav.sources}
             </NavLink>
           )}
           {me?.mode === 'supabase' && isAdmin && <NavLink to="/members">{ko.members.nav}</NavLink>}
+          {me?.mode === 'supabase' && isAdmin && <NavLink to="/admin/usage">{ko.adminUsage.nav}</NavLink>}
           {me?.mode !== 'none' && me?.authenticated && (
             <span className="user-chip">
               <span className="mono">{me.email ?? me.username}</span>

@@ -32,7 +32,8 @@ async function workspaceRootFor(workspaceDir: string): Promise<string | undefine
   if (!folder) return undefined;
   if (folder.startsWith('file:')) {
     try {
-      return fileURLToPath(folder);
+      // 드라이브 문자나 UNC 호스트가 있으면 Windows 경로다 (서버의 운영체제와 관계없이 기록한 컴퓨터 기준)
+      return fileURLToPath(folder, { windows: /^file:\/\/\/[A-Za-z](?::|%3A)/i.test(folder) || /^file:\/\/[^/]/.test(folder) });
     } catch {
       return undefined;
     }

@@ -51,6 +51,7 @@ AI 미설정·권한 부족·취소·오류 상태에서는 새 설명을 생성
 - 개인 개념 기록: 같은 사용자 폴더의 `concepts.json`, 질문 원장은 `projects/<프로젝트>/help.jsonl`
 - mem0 검색 벡터·짧은 기록·검색 단서: `VIBE_TEACHER_MEMORY_DATABASE_URL`의 PostgreSQL, 원기록 매핑은 같은 사용자 폴더의 `memory/mem0-pg-<접속·모델 지문>.json`
 - AI 요청·응답·결과물·토큰·요금: Supabase 회원 모드에서만 `vt_ai_calls`·`vt_ai_runs` ([AI 호출 기록](#ai-호출-기록-supabase-회원-모드))
+- 직접 올린 대화 기록과 저장소 코드(주소로 받아 왔거나 zip 파일로 올린 것): 실행 방식과 관계없이 앱이 실행되는 기기의 `~/.vibe-teacher/uploads/<사용자별 폴더>/` ([기록 올리기와 저장소 연결](features.md#기록-올리기와-저장소-연결)). 회원 모드에서도 이 원본은 Supabase에 저장하지 않으며, AI에는 기기에 있는 기록과 같은 요약·발췌만 전송합니다. 비공개 저장소를 연결해도 같고, 받을 때 쓴 액세스 토큰은 어디에도 저장하지 않습니다. 분석 결과는 위 항목들과 같은 곳에 저장합니다.
 
 이전 규칙 기반 위키·설명 캐시는 현재 결과로 사용하지 않습니다. 기존 기록 파일은 보존하며, 화면에서 위키를 다시 생성하면 새 AI 흐름을 사용합니다.
 
@@ -67,7 +68,7 @@ AI 미설정·권한 부족·취소·오류 상태에서는 새 설명을 생성
 두 표는 `run_id`로 연결하며 `feature`(`session_enrich`, `session_wiki`, `repo_wiki`, `repo_feature`, `repo_usage`, `knowledge_text`, `help_answer`, `practice_question`), `project_id`, `session_key`, `reader_level`로 기능과 대상을 구분합니다. 요금은 OpenRouter가 응답에 담아 준 `usage.cost`, Claude CLI의 `total_cost_usd`(USD)입니다.
 
 - API 키·인증 헤더·실행 파일 경로·환경변수는 저장하지 않습니다. 저장 전에 비밀값을 다시 마스킹합니다. 대신 프롬프트에 들어간 세션 요약·코드 발췌가 그대로 남으므로 Supabase 대시보드 접근 권한을 관리자에게만 주세요.
-- 앱은 회원 본인 토큰으로 **행 추가만** 합니다. 회원은 자기 기록도 Data API로 조회·수정·삭제할 수 없습니다 (연습 문항 정답이 결과물에 들어 있기 때문). 관리자는 Supabase 대시보드의 SQL Editor·Table Editor에서 조회합니다.
+- 앱은 회원 본인 토큰으로 **행 추가만** 합니다. 회원은 자기 기록도 Data API로 조회·수정·삭제할 수 없습니다 (연습 문항 정답이 결과물에 들어 있기 때문). 관리자는 Supabase 대시보드의 SQL Editor·Table Editor에서 조회합니다. 회원별 호출 수·토큰·요금 합계와 기능별 작업 수는 앱의 관리자 메뉴 [사용 현황](deployment.md#회원-사용-현황-관리자)에서도 봅니다(요청·응답 본문은 보이지 않음).
 - 행은 각 회원의 토큰으로 앱이 기록하는 사용 내역입니다. 청구 기준은 OpenRouter 대시보드이며, `generation_id`로 대조할 수 있습니다.
 - 기록 저장에 실패해도(마이그레이션 미적용·장애) AI 작업과 결과 저장은 계속하고 서버 로그에 `[ai-log]` 경고만 남깁니다. 경고가 보이면 두 번째 마이그레이션을 적용했는지 확인하세요.
 - 비회원/홈 토큰 모드와 로컬 mem0 기억 정리·임베딩, 모델 목록 조회는 기록하지 않습니다.

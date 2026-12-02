@@ -118,6 +118,8 @@ Supabase 노트북 설치(`local`)에서는 로그인한 설치 소유자가 시
 
 원격(SSH) VS Code 에서는 Copilot Chat 세션이 클라이언트 PC 에 저장되므로, 그 PC 의 경로를 "소스 설정 › 경로 추가"로 등록하거나 파일을 복사해 두세요.
 
+앱이 실행되는 기기에 기록이 없다면 위 폴더의 파일을 브라우저로 올릴 수 있습니다. 운영체제별 폴더 위치와 순서는 [기록 올리기와 저장소 연결](features.md#기록-올리기와-저장소-연결)을 참고하세요.
+
 ### 내가 쓴 메시지를 구분하는 기준
 
 도구마다 기록 형식에 맞춰 직접 입력한 요청을 구분합니다. Codex는 내부 검토·위임용 하위 세션을 대화 목록에서 제외하고, IDE의 열린 파일 목록·환경 정보·저장소 지침 등 자동으로 붙은 문맥을 걷어낸 요청 본문만 보여 줍니다. 실제 입력 이벤트가 없는 예전 기록은 메시지 본문을 같은 기준으로 구분합니다. 코드 블록에 직접 붙인 예시는 보존합니다.
@@ -136,11 +138,14 @@ Supabase 노트북 설치(`local`)에서는 로그인한 설치 소유자가 시
   "disabledDefaultSourceIds": [],
   "llm": { "provider": "auto", "claudeCliPath": null, "model": null, "maxBudgetUsd": 0.5, "timeoutMs": 180000, "effort": "medium", "openrouterModel": "openai/gpt-6.1-terra", "openaiModel": "openai/gpt-6.1-terra", "autoText": true },
   "server": { "host": "127.0.0.1", "port": 3318 },
-  "wiki": { "briefTokenBudget": 900, "maxPrerequisiteDepth": 2, "maxPrerequisitesPerBundle": 4, "maxOptionalQuestions": 2, "suggestQuestions": true }
+  "wiki": { "briefTokenBudget": 900, "maxPrerequisiteDepth": 2, "maxPrerequisitesPerBundle": 4, "maxOptionalQuestions": 2, "suggestQuestions": true },
+  "uploads": { "enabled": true, "maxFileMb": 64, "maxTotalMb": 500, "maxRepoMb": 150 }
 }
 ```
 
 - `scan.mode`: `current`(현재 계정만) · `list`(`homes` 에 적은 홈 디렉터리) · `all`(`homeRoots` 아래 모든 홈 + `/etc/passwd` 의 uid ≥ 1000)
 - `llm.autoText`: 사람이 읽는 문장(레포 위키, 내 지식 설명, 세션 위키 설명)을 AI 가 자동으로 쓸지. 끄면 자동 생성을 멈추고 버튼으로 생성할 수 있습니다. AI가 없는 경우 설명을 만들어 표시하지 않습니다.
 - `wiki`: 프로젝트 위키 설명 계획의 개발용 초기값입니다 (검증된 적정값이 아님). 첫 화면 분량(근사 토큰), 선행 개념 경로 깊이와 개수 상한, 세션당 제안할 이해 확인 문제 수, 문제 제안 여부.
+- `uploads`: [기록 올리기와 저장소 연결](features.md#기록-올리기와-저장소-연결)의 사용 여부와 한도(MB)입니다. `enabled`를 `false`로 하면 새로 올리거나 저장소를 받아 올 수 없고, 이미 올린 기록을 보고 지우는 것은 됩니다. `maxFileMb`는 파일 하나, `maxTotalMb`는 한 사람이 올려 둘 수 있는 기록의 합계, `maxRepoMb`는 연결한 저장소 하나에서 풀어 둘 파일의 합계입니다(코드를 zip 파일로 올릴 때 그 파일의 크기는 100MB와 이 값 중 작은 쪽까지). 화면에서 바꾸는 칸은 없으므로 파일을 고친 뒤 앱을 다시 시작합니다.
+- 올린 기록과 받아 온 저장소는 `~/.vibe-teacher/uploads/<사용자별 폴더>/`에 둡니다(폴더 `0700`, 파일 `0600`). Supabase 회원 모드에서도 이 원본은 Supabase로 보내지 않습니다.
 - 인덱스 캐시는 `~/.vibe-teacher/cache/index/`에 기록합니다. 비회원/홈 토큰 모드의 AI 분석 결과는 `cache/enrich/`, 위키와 내 이해 정보는 `wiki/`에 기록합니다. Supabase 회원 모드는 개인·위키·분석 데이터를 사용자 토큰으로 Supabase에 저장합니다. 스캔 대상 홈에는 아무것도 쓰지 않습니다.

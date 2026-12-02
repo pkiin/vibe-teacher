@@ -32,7 +32,7 @@ export function repoRoutes(deps: AppDeps): Hono<AppEnv> {
     const p = await project(c);
     const query = z.object({ path: z.string().min(1).max(1000), line: z.coerce.number().int().min(1).max(1_000_000).default(1) }).safeParse(c.req.query());
     if (!query.success) throw new HttpError(422, 'invalid_query', '파일 경로와 줄 번호를 확인해 주세요');
-    const source = await repoFileView(p.rootPath, query.data.path, query.data.line);
+    const source = await repoFileView(deps.index.repoRoot(p), query.data.path, query.data.line);
     if (!source) throw notFound('근거 파일');
     c.header('Cache-Control', 'no-store');
     return c.json(source);

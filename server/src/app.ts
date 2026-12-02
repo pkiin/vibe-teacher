@@ -18,6 +18,7 @@ import { rescanRoute, sourcesRoutes } from './routes/sources';
 import { staticRoutes } from './routes/static';
 import { wikiRoutes } from './routes/wiki';
 import { membersRoutes, startRoutes } from './routes/start';
+import { repoLinkRoutes, uploadsRoutes } from './routes/uploads';
 import { CloudRuntime } from './cloud/runtime';
 
 export interface CreateAppOptions {
@@ -88,6 +89,8 @@ function protectedRoutes(deps: AppDeps): Hono<AppEnv> {
   api.route('/jobs', jobsRoutes(deps));
   api.route('/me', startRoutes(deps));
   api.route('/members', membersRoutes(deps));
+  api.route('/uploads', uploadsRoutes(deps));
+  api.route('/projects', repoLinkRoutes(deps));
   api.notFound((c) => c.json({ error: { code: 'not_found', message: '없는 API 경로입니다' } }, 404));
   return api;
 }
