@@ -58,7 +58,7 @@ export function RepoFlowView({ graph, onOpen }: { graph: RepoFlow; onOpen: (sour
     <div className="flow-scroll" role="region" aria-label={ko.source.flowTitle} tabIndex={0}>
       <div className="flow-canvas" ref={canvas} style={{ minWidth: columnCount * 310 + 32 }}>
         <svg width={layout.width} height={layout.height} viewBox={`0 0 ${layout.width} ${layout.height}`} aria-hidden="true">
-          <defs><marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker></defs>
+          <defs><marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path className="flow-arrow" d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
           {graph.edges.map((edge, index) => {
             const from = layout.positions.get(edge.from), to = layout.positions.get(edge.to);
             if (!from || !to) return null;
@@ -66,7 +66,7 @@ export function RepoFlowView({ graph, onOpen }: { graph: RepoFlow; onOpen: (sour
             const start = crossGroup ? { x: from.x + from.width / 2, y: from.y + from.height } : { x: from.x + from.width, y: from.y + from.height / 2 };
             const end = crossGroup ? { x: to.x + to.width / 2, y: to.y } : { x: to.x, y: to.y + to.height / 2 };
             const curve = crossGroup ? `C${start.x},${start.y + 38} ${end.x},${end.y - 38}` : `C${start.x + 38},${start.y} ${end.x - 38},${end.y}`;
-            return <path key={index} d={`M${start.x},${start.y} ${curve} ${end.x},${end.y}`} fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd={`url(#${marker})`} />;
+            return <path key={index} d={`M${start.x},${start.y} ${curve} ${end.x},${end.y}`} className="flow-edge" markerEnd={`url(#${marker})`} />;
           })}
         </svg>
         {bands.map((band, bandIndex) => <section key={band.id} className="flow-group" aria-label={band.label || ko.source.flowTitle}>

@@ -29,7 +29,7 @@ export function KnowledgePage() {
           </select>
         </label>
       )}
-      {projects.length > 0 && <nav className="card small" aria-label={ko.analysis.projectLink}>
+      {projects.length > 0 && <nav className="card small knowledge-projects" aria-label={ko.analysis.projectLink}>
         <strong>{ko.analysis.projectLink}</strong>
         <ul>{projects.filter((p) => !projectId || p.id === projectId).map((p) => <li key={p.id}><Link to={`/projects/${p.id}?tab=wiki`}>{p.name}</Link></li>)}</ul>
       </nav>}

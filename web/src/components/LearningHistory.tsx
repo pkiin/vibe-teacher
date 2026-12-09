@@ -19,9 +19,9 @@ export function LearningHistory({ state, scope, teaching = state?.teaching, nudg
     {teaching && teaching.reason !== 'default' && <p className="muted">{ko.learning.next}: {ko.learning.reason[teaching.reason]}</p>}
     {!!state.activity?.length && <details className="evidence">
       <summary>{ko.learning.recent} ({state.activity.length})</summary>
-      <ul>{[...state.activity].reverse().map((a) => <li key={a.id}>
-        <time dateTime={a.at}>{new Date(a.at).toLocaleString('ko-KR')}</time> · {ko.learning.kind[a.kind]}{a.grade === 'correct' ? ` · ${ko.learning.grade.correct}` : ''}{a.selfReport ? ` · ${ko.knowledge.selfReport[a.selfReport]}` : ''}
-        {a.sessionKey && <> · <Link to={`/sessions/${encodeURIComponent(a.sessionKey)}?tab=understand`}>{ko.memory.source}</Link></>}
+      <ul>{[...state.activity].reverse().map((a) => <li key={a.id} className="meta-line">
+        <time dateTime={a.at}>{new Date(a.at).toLocaleString('ko-KR')}</time><span>{ko.learning.kind[a.kind]}</span>{a.grade === 'correct' && <span>{ko.learning.grade.correct}</span>}{a.selfReport && <span>{ko.knowledge.selfReport[a.selfReport]}</span>}
+        {a.sessionKey && <Link to={`/sessions/${encodeURIComponent(a.sessionKey)}?tab=understand`}>{ko.memory.source}</Link>}
       </li>)}</ul>
     </details>}
   </div>;

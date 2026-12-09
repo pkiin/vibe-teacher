@@ -47,8 +47,9 @@ export function LlmModelSelect({ provider, value, onChange, disabled }: { provid
       <div className="llm-models-row">
         <input type="search" placeholder={ko.sources.models.search} value={query} onChange={(e) => setQuery(e.target.value)} disabled={disabled} aria-label={ko.sources.models.search} />
         {provider === 'openrouter' && (
-          <label className="small nowrap">
-            <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} /> {ko.sources.models.freeOnly}
+          <label className="checkbox small nowrap">
+            <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} />
+            {ko.sources.models.freeOnly}
           </label>
         )}
         <button type="button" className="btn btn-small" onClick={() => load(true)} disabled={disabled}>
@@ -63,20 +64,23 @@ export function LlmModelSelect({ provider, value, onChange, disabled }: { provid
             {!selected && <option value={value}>{`${value} (${ko.sources.models.notInList})`}</option>}
             {filtered.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name === m.id ? m.id : `${m.name} — ${m.id}`}
-                {m.free ? ` · ${ko.sources.models.free}` : ''}
-                {m.structured ? '' : ' · JSON 강제 미지원'}
+                {m.name === m.id ? m.id : `${m.name} (${m.id})`}
+                {m.free ? `, ${ko.sources.models.free}` : ''}
+                {m.structured ? '' : ', JSON 강제 미지원'}
               </option>
             ))}
           </select>
-          <div className="small muted">
-            {ko.sources.models.count(filtered.length, data.models.filter((m) => m.free).length, data.models.length)} · {ko.sources.models.source(label, fmtDate(data.fetchedAt))}
+          <div className="small muted meta-line">
+            <span>{ko.sources.models.count(filtered.length, data.models.filter((m) => m.free).length, data.models.length)}</span>
+            <span>{ko.sources.models.source(label, fmtDate(data.fetchedAt))}</span>
           </div>
           {selected && (
             <div className="small llm-model-info">
-              {selected.free ? <span className="pill pill-green">{ko.sources.models.free}</span> : <span>{ko.sources.models.price(selected.promptPrice, selected.completionPrice)}</span>}
-              {selected.contextLength && <span className="muted"> · {ko.sources.models.context(selected.contextLength)}</span>}
-              <span className="muted"> · {selected.structured ? ko.sources.models.structured : ko.sources.models.noStructured}</span>
+              <div className="meta-line">
+                <span>{selected.free ? ko.sources.models.free : ko.sources.models.price(selected.promptPrice, selected.completionPrice)}</span>
+                {selected.contextLength && <span className="muted">{ko.sources.models.context(selected.contextLength)}</span>}
+                <span className="muted">{selected.structured ? ko.sources.models.structured : ko.sources.models.noStructured}</span>
+              </div>
               {selected.description && <div className="muted">{selected.description}</div>}
             </div>
           )}
@@ -123,12 +127,11 @@ export function LlmProviderChoice({
             <label className="llm-choice-label">
               <input type="radio" name={name} checked={value === id} disabled={disabled} onChange={() => onChange(id)} />
               <span className="grow">
-                <strong>{c.label}</strong>
-                {o && (
-                  <span className={`pill ${o.available ? 'pill-green' : 'pill-gray'}`}>
-                    {o.available ? `${ko.sources.llmAvailable}${o.detail ? ` · ${o.detail}` : ''}` : ko.sources.llmUnavailable}
-                  </span>
-                )}
+                <span className="meta-line">
+                  <strong>{c.label}</strong>
+                  {o && <span className="small muted">{o.available ? ko.sources.llmAvailable : ko.sources.llmUnavailable}</span>}
+                  {o?.available && o.detail && <span className="small muted">{o.detail}</span>}
+                </span>
                 <span className="small muted llm-choice-desc">{desc}</span>
                 {o && !o.available && <span className="small llm-choice-reason">{ko.sources.llmNoKey[id] ?? o.reason}</span>}
               </span>
@@ -181,7 +184,8 @@ export function LlmQuickSwitch({ onChanged }: { onChanged?: () => void }) {
     <details className="llm-quick">
       <summary className="small">
         {ko.sources.llmCurrent}: <strong>{current === 'none' ? ko.sources.llmChoice.none.label : ko.sources.llmChoice[current].label}</strong>
-        {current === 'openrouter' ? ` (${settings.llm.openrouterModel})` : ''} · {ko.sources.llmChange}
+        {current === 'openrouter' ? ` (${settings.llm.openrouterModel})` : ''}
+        <span className="llm-quick-change">{ko.sources.llmChange}</span>
       </summary>
       <LlmProviderChoice
         name="llm-quick"

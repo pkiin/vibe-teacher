@@ -36,7 +36,7 @@ SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
 OPENROUTER_API_KEY=사용할_OpenRouter_키
 ```
 
-Supabase URL·공개 키는 관리자에게 받습니다. **OpenRouter 키도 관리자가 제공했다면 그 키를 사용하고, 제공받지 못했다면 본인이 발급한 키를 사용합니다.** `OPENROUTER_API_KEY`를 비워 두고 로그인 후 시작 화면이나 **소스 설정 → 설명을 작성할 AI**에서 입력해도 됩니다(`.env` 값이 있으면 그 값이 우선). 실제 키가 들어 있는 `.env`와 `.env.admin`은 공유하거나 커밋하지 않습니다.
+Supabase URL·공개 키는 관리자에게 받습니다. **OpenRouter 키도 관리자가 제공했다면 그 키를 사용하고, 제공받지 못했다면 본인이 발급한 키를 사용합니다.** `OPENROUTER_API_KEY`를 비워 두고 로그인 후 시작 화면이나 위쪽 메뉴 **관리자**의 **소스 설정 → 설명을 작성할 AI**에서 입력해도 됩니다(`.env` 값이 있으면 그 값이 우선). 실제 키가 들어 있는 `.env`와 `.env.admin`은 공유하거나 커밋하지 않습니다.
 
 **3. 화면을 빌드하고 앱을 실행합니다.**
 

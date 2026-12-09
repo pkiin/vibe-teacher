@@ -12,9 +12,10 @@ export function UnderstandingBadge({ state }: { state?: LearnerConceptState }) {
   if (s === 'unknown' && !state?.selfReport && !state?.disputed) return null;
   return (
     <span className="understanding-badge" title={state?.assessmentScope ?? ''}>
-      {s !== 'unknown' && <span className={`pill ${STATE_PILL[s] ?? 'pill-gray'}`}>{ko.knowledge.state[s]}</span>}
+      {/* 색 있는 상태 표시는 하나만: 정정한 개념은 '더 알아보는 중'이 상태를 대신한다 */}
+      {state?.disputed ? <span className="pill pill-yellow">{ko.knowledge.disputed}</span>
+        : s !== 'unknown' && <span className={`pill ${STATE_PILL[s] ?? 'pill-gray'}`}>{ko.knowledge.state[s]}</span>}
       {state?.selfReport && <span className="pill pill-outline">{ko.understanding.selfReport[state.selfReport]}</span>}
-      {state?.disputed && <span className="pill pill-yellow">{ko.knowledge.disputed}</span>}
     </span>
   );
 }

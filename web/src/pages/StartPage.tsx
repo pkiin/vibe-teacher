@@ -39,45 +39,64 @@ export function StartPage() {
   const prompt = profile ? [t.stages[profile.stage].prompt, profile.goal && `${t.goal}: ${profile.goal}`, profile.features && `${t.features}: ${profile.features}`, profile.repository && `${t.repository}: ${profile.repository}`].filter(Boolean).join('\n\n') : '';
   if (saved.loading) return <Loading />;
   if (saved.error) return <ErrorBox error={saved.error} onRetry={saved.reload} />;
+  const stages = Object.keys(t.stages) as StartStage[];
+  // 눈금은 고른 지점까지 채운다: 고르는 중에는 지금 고른 단계, 안내를 볼 때는 저장한 단계.
+  const at = editing ? stage : profile?.stage;
+  const reached = at ? stages.indexOf(at) : -1;
   return <div className="page start-page">
-    <div className="start-heading"><span className="eyebrow">{t.eyebrow}</span><h1>{editing ? t.title : t.ready}</h1><p className="muted">{editing ? t.subtitle : t.readyNote}</p></div>
-    {me?.mode === 'supabase' && <div className="notice start-status">
-      <span>{me.deployment === 'shared' ? t.shared : me.deployment === 'ssh' ? t.ssh : t.local} · {t.synced}</span>
-      {me.deployment === 'ssh' && <span>{me.osUser ? t.sshAccount(me.osUser) : t.sshUnknown}</span>}
-      {!me.approved && <span>{t.pending} <button className="link" onClick={() => void refresh().catch((e: Error) => setError(e.message))}>{t.checkApproval}</button></span>}
-      {me.deployment === 'local' && !me.localOwner && <span>{t.otherLocalOwner}</span>}
-      {me.openRouterKey === 'saved' && <span>{ko.openRouterKey.savedNote}</span>}
-    </div>}
-    {me?.openRouterKey === 'none' && <section className="card form-grid"><h2>{ko.openRouterKey.startTitle}</h2><OpenRouterKeySetup source="none" /></section>}
-    {editing ? <form onSubmit={submit} className="form-grid">
-      <fieldset className="stage-fieldset"><legend>{t.stageLabel}</legend><div className="stage-grid">{(Object.keys(t.stages) as StartStage[]).map((id, index) => <label key={id} className={`card stage-card ${stage === id ? 'selected' : ''}`}>
+    <header className="start-head">
+      <div><h1>{editing ? t.title : t.ready}</h1><p className="muted start-lead">{editing ? t.subtitle : t.readyNote}</p></div>
+      {me?.mode === 'supabase' && <ul className="start-status">
+        <li>{me.deployment === 'shared' ? t.shared : me.deployment === 'ssh' ? t.ssh : t.local}</li>
+        <li>{t.synced}</li>
+        {me.deployment === 'ssh' && <li className="start-wide">{me.osUser ? t.sshAccount(me.osUser) : t.sshUnknown}</li>}
+        {!me.approved && <li className="start-wait">{t.pending} <button className="link" type="button" onClick={() => void refresh().catch((e: Error) => setError(e.message))}>{t.checkApproval}</button></li>}
+        {me.deployment === 'local' && !me.localOwner && <li>{t.otherLocalOwner}</li>}
+        {me.openRouterKey === 'saved' && <li>{ko.openRouterKey.savedNote}</li>}
+      </ul>}
+    </header>
+    {me?.openRouterKey === 'none' && <section className="start-key"><h2>{ko.openRouterKey.startTitle}</h2><OpenRouterKeySetup source="none" /></section>}
+    {editing ? <form onSubmit={submit} className="start-form">
+      <fieldset className="path-fieldset"><legend>{t.stageLabel}</legend><div className="path path-track">{stages.map((id, index) => <label key={id} className={`path-stop${stage === id ? ' is-selected' : ''}${index < reached ? ' is-passed' : ''}`}>
         <input type="radio" name="stage" value={id} checked={stage === id} onChange={() => setStage(id)} required />
-        <span className="stage-number">0{index + 1}</span><strong>{t.stages[id].title}</strong><span className="muted">{t.stages[id].description}</span>
+        <strong>{t.stages[id].title}</strong><span className="path-note">{t.stages[id].description}</span>
       </label>)}</div></fieldset>
-      <section className="card form-grid">
-        <label className="field">{t.goal}<textarea rows={3} maxLength={2000} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder={t.goalPlaceholder} /></label>
-        {(stage === 'features' || stage === 'repository') && <label className="field">{t.features}<textarea rows={3} maxLength={4000} value={features} onChange={(e) => setFeatures(e.target.value)} placeholder={t.featuresPlaceholder} /></label>}
-        {stage === 'repository' && <label className="field">{t.repository}<input maxLength={1000} value={repository} onChange={(e) => setRepository(e.target.value)} placeholder={t.repositoryPlaceholder} /><span className="muted small">{t.repositoryNote}</span></label>}
-        <p className="muted small">{t.optional}</p>
-        <button className="btn btn-primary" disabled={!stage || busy} type="submit">{busy ? ko.common.loading : t.submit}</button>
-      </section>
-    </form> : profile && <section className="card start-guide">
-      <span className="pill pill-blue">{t.stages[profile.stage].title}</span>
-      <h2>{t.stages[profile.stage].heading}</h2>
-      {profile.goal && <p className="start-goal">{profile.goal}</p>}
-      <ol>{t.stages[profile.stage].steps.map((step) => <li key={step}>{step}</li>)}</ol>
-      <h3>{t.promptTitle}</h3><p className="muted small">{t.promptNote}</p><pre className="start-prompt">{prompt}</pre>
-      <div className="start-actions">
-        <button className="btn btn-primary" onClick={() => void navigator.clipboard.writeText(prompt).then(() => setCopied(true)).catch(() => setError(t.copyError))}>{copied ? ko.common.copied : t.copy}</button>
-        <Link className="btn" to="/accounts">{profile.stage === 'repository' ? t.openRepository : t.openRecords}</Link>
-        <button className="link" onClick={() => { setEditing(true); setError(''); }}>{t.edit}</button>
+      <div className="start-fields">
+        <label className="field"><span className="field-label">{t.goal}</span><textarea rows={3} maxLength={2000} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder={t.goalPlaceholder} /></label>
+        {(stage === 'features' || stage === 'repository') && <label className="field"><span className="field-label">{t.features}</span><textarea rows={3} maxLength={4000} value={features} onChange={(e) => setFeatures(e.target.value)} placeholder={t.featuresPlaceholder} /></label>}
+        {stage === 'repository' && <label className="field"><span className="field-label">{t.repository}</span><input maxLength={1000} value={repository} onChange={(e) => setRepository(e.target.value)} placeholder={t.repositoryPlaceholder} /><span className="muted small">{t.repositoryNote}</span></label>}
+        <div className="start-submit">
+          <p className="muted small">{t.optional}</p>
+          <button className="btn btn-primary" disabled={!stage || busy} type="submit">{busy ? ko.common.loading : t.submit}</button>
+        </div>
+      </div>
+    </form> : profile && <section className="start-guide">
+      <div className="start-where">
+        <ol className="path path-track path-readonly" aria-label={t.stageLabel}>{stages.map((id, index) => <li key={id} className={`path-stop${profile.stage === id ? ' is-selected' : ''}${index < reached ? ' is-passed' : ''}`} aria-current={profile.stage === id ? 'step' : undefined}>
+          <span className="path-node" aria-hidden="true" /><strong>{t.stages[id].title}</strong>
+        </li>)}</ol>
+        <button className="link" type="button" onClick={() => { setEditing(true); setError(''); }}>{t.edit}</button>
+      </div>
+      <div className="start-plan">
+        <div className="start-steps">
+          <h2>{t.stages[profile.stage].heading}</h2>
+          {profile.goal && <p className="start-goal">{profile.goal}</p>}
+          <ol>{t.stages[profile.stage].steps.map((step) => <li key={step}>{step}</li>)}</ol>
+        </div>
+        <div className="start-first">
+          <h3>{t.promptTitle}</h3><p className="muted small">{t.promptNote}</p><pre className="start-prompt">{prompt}</pre>
+          <div className="start-actions">
+            <button className="btn btn-primary" type="button" onClick={() => void navigator.clipboard.writeText(prompt).then(() => setCopied(true)).catch(() => setError(t.copyError))}>{copied ? ko.common.copied : t.copy}</button>
+            <Link className="btn" to="/accounts">{profile.stage === 'repository' ? t.openRepository : t.openRecords}</Link>
+          </div>
+        </div>
       </div>
     </section>}
     {error && <p role="alert" className="notice notice-error">{error}</p>}
     {!editing && me?.reader && !me.reader.chosen && <ReaderLevelSetup />}
-    {!editing && profile && <section className="card start-next">
+    {!editing && profile && <section className="start-next">
       <div><h2>{ko.guide.fromStartTitle}</h2><p className="muted">{ko.guide.fromStartText}</p></div>
-      <Link className="btn" to="/guide">{ko.guide.fromStartLink} →</Link>
+      <Link className="btn" to="/guide">{ko.guide.fromStartLink}</Link>
     </section>}
   </div>;
 }

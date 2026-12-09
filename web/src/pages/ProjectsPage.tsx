@@ -3,6 +3,7 @@ import type { Account, AccountSummaryResponse, Project } from '@vibe-teacher/sha
 import { Breadcrumb } from '../components/Layout';
 import { ErrorBox, Loading, Notice, fmtDate } from '../components/Notice';
 import { useApi } from '../hooks/useApi';
+import { useAuth } from '../context/AuthContext';
 import { ko } from '../i18n/ko';
 
 export function ProjectsPage() {
@@ -10,13 +11,17 @@ export function ProjectsPage() {
   const account = useApi<Account>(`/api/accounts/${accountId}`);
   const projects = useApi<Project[]>(`/api/accounts/${accountId}/projects`);
   const summary = useApi<AccountSummaryResponse>(`/api/accounts/${accountId}/summary`);
+  const { me } = useAuth();
 
   return (
     <div className="page">
-      <Breadcrumb items={[{ label: ko.accounts.title, to: '/' }, { label: account.data?.username ?? '…' }]} />
-      <h1>
-        {account.data?.username ?? ''} <span className="muted h-sub">{ko.projects.title}</span>
-      </h1>
+      <Breadcrumb items={[{ label: ko.accounts.title, to: '/accounts' }, { label: account.data?.username ?? '…' }]} />
+      <div className="page-head">
+        <h1>
+          {account.data?.username ?? ''} <span className="muted h-sub">{ko.projects.title}</span>
+        </h1>
+        {me?.canUpload && <Link className="btn" to="/upload">{ko.nav.upload}</Link>}
+      </div>
       {account.data?.kind === 'upload' ? (
         <p className="muted">{ko.upload.accountNote} <Link to="/upload">{ko.nav.upload}</Link></p>
       ) : (
@@ -32,7 +37,7 @@ export function ProjectsPage() {
         </Notice>
       )}
       {projects.data && projects.data.length > 0 && (
-        <table className="table">
+        <div className="table-scroll"><table className="table">
           <thead>
             <tr>
               <th>{ko.projects.title}</th>
@@ -65,7 +70,7 @@ export function ProjectsPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
 
       <section className="section">
@@ -113,7 +118,7 @@ export function ProjectsPage() {
               </div>
             )}
             {summary.data.projects.length > 0 && (
-              <table className="table">
+              <div className="table-scroll"><table className="table">
                 <thead>
                   <tr>
                     <th>{ko.projects.title}</th>
@@ -142,7 +147,7 @@ export function ProjectsPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </>
         )}

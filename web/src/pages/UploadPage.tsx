@@ -31,7 +31,7 @@ export function UploadLocations({ initialOs }: { initialOs?: Os }) {
           <button key={id} type="button" className={`btn btn-small${os === id ? ' btn-primary' : ''}`} aria-pressed={os === id} onClick={() => setOs(id)}>{t.os[id]}</button>
         ))}
       </div>
-      <table className="table">
+      <div className="table-scroll"><table className="table">
         <thead><tr><th>{t.tool}</th><th>{t.folder}</th><th /></tr></thead>
         <tbody>
           {UPLOAD_LOCATIONS.map((row) => (
@@ -42,7 +42,7 @@ export function UploadLocations({ initialOs }: { initialOs?: Os }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <p className="small muted">{t.hidden[os]}</p>
     </section>
   );
@@ -144,13 +144,13 @@ export function UploadPage() {
 
   return (
     <div className="page upload-page">
-      <Breadcrumb items={[{ label: t.title }]} />
+      <Breadcrumb items={[{ label: ko.accounts.title, to: '/accounts' }, { label: t.title }]} />
       <h1>{t.title}</h1>
       <p>{t.intro}</p>
       <p className="small muted">{t.privacy}</p>
       {status.loading && !status.data && <Loading />}
       {status.error && <ErrorBox error={status.error} onRetry={status.reload} />}
-      {status.data && !status.data.enabled && <Notice kind="warn">{t.unavailable}{status.data.reason ? ` — ${status.data.reason}` : ''}</Notice>}
+      {status.data && !status.data.enabled && <Notice kind="warn">{t.unavailable}{status.data.reason ? `: ${status.data.reason}` : ''}</Notice>}
 
       {status.data?.enabled && limits && (
         <>
@@ -179,7 +179,7 @@ export function UploadPage() {
                 {plan.items.length === 0 ? <Notice kind="warn">{t.nothing}</Notice> : (
                   <>
                     <p><strong>{t.found(plan.items.length, fmtBytes(plan.items.reduce((n, i) => n + i.size, 0)))}</strong></p>
-                    <table className="table">
+                    <div className="table-scroll"><table className="table">
                       <thead><tr><th>{t.include}</th><th>{t.group}</th><th className="num">{t.files}</th><th className="num">{t.size}</th></tr></thead>
                       <tbody>
                         {plan.groups.map((g) => (
@@ -191,7 +191,7 @@ export function UploadPage() {
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </table></div>
                   </>
                 )}
                 <p className="small muted">
@@ -215,12 +215,12 @@ export function UploadPage() {
 
             {outcome && (
               <div className="upload-result">
-                <Notice kind={outcome.stored ? 'success' : 'warn'}>{t.done(outcome.stored, outcome.skipped.length)}{outcome.stopped ? ` — ${outcome.stopped}` : ''}</Notice>
-                {outcome.stored > 0 && <p><Link className="btn btn-primary" to={`/accounts/${status.data.accountId}`}>{t.open} →</Link> <span className="small muted">{t.next}</span></p>}
+                <Notice kind={outcome.stored ? 'success' : 'warn'}>{t.done(outcome.stored, outcome.skipped.length)}{outcome.stopped ? ` (${outcome.stopped})` : ''}</Notice>
+                {outcome.stored > 0 && <p><Link className="btn btn-primary" to={`/accounts/${status.data.accountId}`}>{t.open}</Link> <span className="small muted">{t.next}</span></p>}
                 {outcome.skipped.length > 0 && (
                   <details className="evidence">
                     <summary>{t.skippedTitle} ({outcome.skipped.length})</summary>
-                    <ul>{outcome.skipped.slice(0, 200).map((s) => <li key={s.path}><span className="mono small">{s.path}</span> — {s.reason}</li>)}</ul>
+                    <ul>{outcome.skipped.slice(0, 200).map((s) => <li key={s.path}><span className="mono small">{s.path}</span>: {s.reason}</li>)}</ul>
                   </details>
                 )}
               </div>

@@ -15,7 +15,7 @@ export function TurnReports({ groups, paths, onJump }: { groups: TurnGroup[]; pa
       <summary>
         <span className="turn-report-heading">
           <strong>{ko.built.requestNumber(groups.length - index)}</strong>
-          {group === latestReport && <span className="pill pill-blue">{ko.built.latestReport}</span>}
+          {group === latestReport && <span className="pill pill-gray">{ko.built.latestReport}</span>}
           {group.interrupted && <span className="pill pill-red">{ko.session.interrupted}</span>}
           {!group.finalAssistantText && <span className="pill pill-gray">{ko.built.noReportYet}</span>}
           <span className="small muted">{fmtDate(group.finalAssistantAt ?? group.endedAt ?? group.startedAt)}</span>

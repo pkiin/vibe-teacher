@@ -128,8 +128,8 @@ export function WikiItemCard({
     <article className="wiki-item" id={`item-${item.id}`}>
       <div className="concept-head">
         <h3>{item.title}</h3>
-        <span className={`pill ${item.relevance === 'direct' ? 'pill-blue' : 'pill-gray'}`}>{ko.wiki.relevance[item.relevance]}</span>
-        {item.origin === 'llm' && <span className="pill pill-yellow">{ko.wikiAi.itemBadge}</span>}
+        <span className="pill pill-gray">{ko.wiki.relevance[item.relevance]}</span>
+        {item.origin === 'llm' && <span className="pill pill-gray">{ko.wikiAi.itemBadge}</span>}
         {findings.map((f) => (
           <a key={f.id} className="pill pill-outline" href={`#finding-${f.id}`}>
             {f.title}
@@ -148,7 +148,7 @@ export function WikiItemCard({
         <section className="wiki-narrative">
           <div className="concept-head">
             <strong>{ko.wikiAi.narrative}</strong>
-            <span className="pill pill-yellow">{ko.wikiAi.narrativeBadge}</span>
+            <span className="pill pill-gray">{ko.wikiAi.narrativeBadge}</span>
           </div>
           <p>
             <InlineText text={narrative.text} />
@@ -242,7 +242,7 @@ export function WikiItemCard({
               const expanded = open.has(p.conceptId) || (simple && !p.recallOnly);
               return (
                 <li key={p.conceptId}>
-                  <FocusChip focus={{ kind: 'concept', id: p.conceptId }} label={c.name} className="concept-name" /> <UnderstandingBadge state={profile?.concepts[p.conceptId]} /> — {c.summary}
+                  <FocusChip focus={{ kind: 'concept', id: p.conceptId }} label={c.name} className="concept-name" /> <UnderstandingBadge state={profile?.concepts[p.conceptId]} />: {c.summary}
                   <button
                     className="link small"
                     aria-expanded={expanded}

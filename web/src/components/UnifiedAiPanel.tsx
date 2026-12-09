@@ -79,7 +79,7 @@ export function UnifiedAiPanel({
 
   const available = !!me?.canEnrich && !!me?.llmStatus?.available;
   const reason = !me?.canEnrich ? me?.enrichReason : me?.llmStatus?.reason;
-  const running = [enrichJobId ? ko.aiUnified.partSession : null, wikiJobId ? ko.aiUnified.partWiki : null].filter(Boolean).join(' · ');
+  const running = [enrichJobId ? ko.aiUnified.partSession : null, wikiJobId ? ko.aiUnified.partWiki : null].filter(Boolean).join(', ');
   const busy = starting || !!running;
   const hasResult = !!enrichment || !!wiki?.ai;
   const autoTried = useRef<string | null>(null);
@@ -184,9 +184,13 @@ export function UnifiedAiPanel({
       {technical && (enrichment || ai) && (
         <div className="small wiki-ai-result">
           {enrichment && (
-            <div className="muted">
-              {ko.aiUnified.partSession}: {enrichment.provider}
-              {enrichment.model ? ` · ${enrichment.model}` : ''} · {Math.round(enrichment.durationMs / 1000)}초{enrichment.costUsd != null ? ` · $${enrichment.costUsd.toFixed(3)}` : ''}
+            <div className="meta-line muted">
+              <span>
+                {ko.aiUnified.partSession}: {enrichment.provider}
+              </span>
+              {enrichment.model && <span>{enrichment.model}</span>}
+              <span>{Math.round(enrichment.durationMs / 1000)}초</span>
+              {enrichment.costUsd != null && <span>${enrichment.costUsd.toFixed(3)}</span>}
             </div>
           )}
           {ai && (
@@ -201,7 +205,7 @@ export function UnifiedAiPanel({
                   <ul>
                     {ai.rejected.map((r, i) => (
                       <li key={i}>
-                        <code>{r.kind}</code> {r.ref} — {r.reason}
+                        <code>{r.kind}</code> {r.ref}: {r.reason}
                       </li>
                     ))}
                   </ul>
@@ -213,7 +217,7 @@ export function UnifiedAiPanel({
                   <ul>
                     {ai.proposedConcepts.map((p) => (
                       <li key={p.name}>
-                        {p.name} — <span className="muted">{p.reason}</span>
+                        {p.name}: <span className="muted">{p.reason}</span>
                       </li>
                     ))}
                   </ul>

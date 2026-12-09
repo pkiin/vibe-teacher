@@ -1,0 +1,102 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(97.6% 0.006 265) · accent: oklch(48.6% 0.170 266) · display: system sans (--sans) · body: system sans (--sans)
+ * nav: kept, the app's top bar · signature: the readiness track; here its square nodes mark the order of first steps in the guide · states: loading, empty, error, full
+ * axes: light/grotesk-sans/cool · posture: Restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, lists and tables carry these screens on purpose; each one leads with the thing you came for (your records, the files to send, the button you are looking for) */
+/* 찾아보는 화면: 계정 · 프로젝트 · 세션 목록, 분석 문서 목록, 저장소 연결, 기록 올리기, 사용 방법.
+   값은 app.css 의 토큰만 쓴다. 상자 없이 줄과 여백으로 나눈다. */
+
+/* ── 계정 목록: 한 줄에 계정 하나. 왼쪽에 이름과 위치, 오른쪽에 숫자 ── */
+.card-grid > .card { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-lg); row-gap: var(--space-2xs); align-items: baseline; margin-top: 0; padding-block: var(--space-md); }
+.card-grid > .card:last-child { border-bottom: var(--rule-hair) solid var(--border); }
+.card-grid > .card > * { grid-column: 1; min-width: 0; overflow-wrap: anywhere; }
+.card-grid > .card > .card-meta { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-top: 0; gap: var(--space-lg); font-variant-numeric: tabular-nums; }
+.card-grid > .card-link:hover { background: var(--surface); box-shadow: calc(-1 * var(--space-sm)) 0 var(--surface), var(--space-sm) 0 var(--surface); }
+
+/* ── 프로젝트 · 세션 표 ── */
+.session-title { color: var(--text); font-weight: 600; }
+a.session-title:hover { color: var(--accent); }
+.page > h1 + .mono { overflow-wrap: anywhere; }
+.page > h1 + .mono .pill { margin-right: var(--space-xs); }
+
+/* ── 분석 문서 목록: 문서마다 한 줄, 펼치면 절 목록 ── */
+.analysis-tree { margin-top: 0; padding-top: 0; border-top: 0; margin-bottom: var(--space-xl); }
+.analysis-tree > details > summary { font-size: var(--text-lg); }
+.analysis-tree ul { margin: var(--space-xs) 0; padding: 0; list-style: none; }
+.analysis-tree > details > ul > li { border-top: var(--rule-hair) solid var(--border); overflow-wrap: anywhere; }
+.analysis-tree > details > ul > li:last-child { border-bottom: var(--rule-hair) solid var(--border); }
+.analysis-tree li details { padding-block: var(--space-2xs); }
+.analysis-tree li details > :not(summary) { margin-left: var(--space-md); }
+.analysis-tree li ul { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); margin-bottom: var(--space-sm); }
+.analysis-tree p { margin: var(--space-2xs) 0; max-width: var(--measure); }
+
+/* ── 저장소 연결: 올린 기록 프로젝트 위쪽의 한 구역 ── */
+.repo-link { margin-block: var(--space-md) var(--space-lg); padding-block: var(--space-md); border-block: var(--rule-hair) solid var(--border); }
+.repo-link .card-title { font-size: 1rem; }
+.repo-link p { margin: var(--space-2xs) 0; max-width: var(--measure); overflow-wrap: anywhere; }
+.repo-link .form-grid { max-width: var(--measure); margin-top: var(--space-xs); }
+.repo-link .field input { width: 100%; }
+.repo-link label.btn:focus-within, .upload-buttons label.btn:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.repo-token ul { margin: var(--space-2xs) 0; padding-left: var(--space-md); }
+.repo-token .field { margin-block: var(--space-xs); }
+
+/* ── 기록 올리기: 폴더 위치 → 고르기 → 확인 → 올리기 ── */
+.upload-page > p { max-width: var(--measure); line-height: var(--read-line-height); }
+.upload-page .card h2 { margin: 0 0 var(--space-xs); }
+.upload-page .card > p { max-width: var(--measure); }
+.upload-os { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-block: var(--space-sm); }
+.upload-where .table { width: auto; min-width: min(100%, 36rem); }
+.upload-where .table td:last-child { text-align: right; }
+.upload-drop { padding: var(--space-lg); border: var(--rule-hair) dashed var(--control-border); border-radius: var(--radius-well); background: var(--surface); text-align: center; }
+.upload-drop-over { border-color: var(--accent); background: var(--accent-soft); }
+.upload-drop p { margin: var(--space-xs) 0 0; }
+.upload-buttons, .upload-actions { display: flex; gap: var(--space-sm); flex-wrap: wrap; align-items: center; justify-content: center; }
+.upload-actions { justify-content: flex-start; margin-top: var(--space-sm); }
+.upload-plan, .upload-result { margin-top: var(--space-md); }
+.upload-plan td:first-child { width: 1%; white-space: nowrap; }
+.upload-usage progress, .upload-pick > progress { display: block; width: 100%; max-width: var(--measure); height: var(--space-2xs); border: 0; appearance: none; background: var(--border); accent-color: var(--accent); }
+.upload-usage progress::-webkit-progress-bar { background: var(--border); }
+.upload-usage progress::-webkit-progress-value { background: var(--accent); }
+.upload-usage progress::-moz-progress-bar { background: var(--accent); }
+
+/* ── 사용 방법: 처음 순서 → 찾기 → 화면별 버튼 (이름 · 하는 일 · 쓰면 좋은 때) → 자주 묻는 질문 ── */
+.guide-page > p { max-width: var(--measure); line-height: var(--read-line-height); }
+.guide-support { max-width: var(--measure); }
+.guide-support p { margin: 0; line-height: var(--read-line-height); }
+.guide-flow h2, .guide-section h2 { margin: 0 0 var(--space-xs); }
+/* 처음 순서는 시작 화면의 눈금과 같은 네모 점으로 잇는다 */
+.guide-flow ol { display: grid; margin: var(--space-md) 0 0; padding: 0; list-style: none; line-height: var(--read-line-height); }
+.guide-flow li { position: relative; display: grid; gap: var(--space-3xs); padding: 0 0 var(--space-md) var(--space-lg); }
+.guide-flow li::before { content: ""; position: absolute; left: 0; top: calc((1lh - var(--path-node)) / 2); width: var(--path-node); height: var(--path-node); border: var(--rule-track) solid var(--accent); border-radius: var(--radius-node); background: var(--bg); }
+.guide-flow li::after { content: ""; position: absolute; left: calc((var(--path-node) - var(--rule-track)) / 2); top: calc((1lh + var(--path-node)) / 2); bottom: calc((1lh - var(--path-node)) / -2); width: var(--rule-track); background: var(--border); }
+.guide-flow li:last-child { padding-bottom: 0; }
+.guide-flow li:last-child::after { content: none; }
+.guide-flow li > span { color: var(--muted); max-width: var(--measure); }
+.guide-flow li > a { justify-self: start; }
+.guide-search { display: flex; align-items: center; gap: var(--space-xs) var(--space-sm); flex-wrap: wrap; margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--border); }
+.guide-search label { font-weight: 600; }
+.guide-search input { flex: 1 1 15rem; min-width: 0; max-width: 26rem; }
+.guide-view > .repo-toc { margin-top: var(--space-sm); }
+.guide-section { scroll-margin-top: var(--sticky-top); }
+.guide-section > p { margin: 0 0 var(--space-xs); max-width: var(--measure); line-height: var(--read-line-height); }
+.guide-where { color: var(--muted); font-size: var(--font-small); }
+.guide-where .pill { margin-right: var(--space-2xs); }
+.guide-part h3 { margin: var(--space-lg) 0 var(--space-2xs); font-size: 1rem; }
+.guide-items { margin: 0; }
+.guide-item { display: grid; grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr); gap: var(--space-2xs) var(--space-lg); padding: var(--space-sm) 0; border-top: var(--rule-hair) solid var(--border); }
+.guide-item dt, .guide-item dd { margin: 0; min-width: 0; }
+.guide-item dd p { margin: 0; max-width: var(--measure); line-height: var(--read-line-height); }
+.guide-name { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.guide-label { display: block; margin-top: var(--space-2xs); color: var(--muted); overflow-wrap: anywhere; }
+.guide-item dd .guide-tip { margin-top: var(--space-2xs); color: var(--muted); }
+.guide-tip strong { margin-right: var(--space-2xs); color: var(--green); }
+.guide-item dd .repo-evidence, .guide-flow li .repo-evidence, .guide-faq .repo-evidence { margin-top: var(--space-2xs); }
+.guide-faq { border-top: var(--rule-hair) solid var(--border); }
+.guide-faq summary { padding-block: var(--space-sm); font-weight: 600; }
+.guide-faq p { margin: 0 0 var(--space-md); max-width: var(--measure); line-height: var(--read-line-height); }
+
+@media (max-width: 720px) {
+  .card-grid > .card { grid-template-columns: minmax(0, 1fr); }
+  .card-grid > .card > .card-meta { grid-column: 1; grid-row: auto; gap: var(--space-md); }
+  .guide-item { grid-template-columns: minmax(0, 1fr); }
+}

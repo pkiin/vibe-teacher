@@ -72,7 +72,7 @@ export function GuideView({ idPrefix, steps, sections: all, faq, placeholder, so
               <li key={`${i}-${step.title}`}>
                 <strong>{step.title}</strong>
                 <span>{step.text}</span>
-                {step.to && <Link className="small" to={step.to}>{t.open} →</Link>}
+                {step.to && <Link className="small" to={step.to}>{t.open}</Link>}
                 {sources?.(step.sources)}
               </li>
             ))}

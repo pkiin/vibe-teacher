@@ -116,7 +116,7 @@ function Feature({ projectId, featureId }: { projectId: string; featureId: strin
     <div className="page">
       <Breadcrumb
         items={[
-          { label: ko.accounts.title, to: '/' },
+          { label: ko.accounts.title, to: '/accounts' },
           { label: account.data?.username ?? '…', to: project.data ? `/accounts/${project.data.accountId}` : undefined },
           { label: project.data?.name ?? '…', to: `/projects/${projectId}?tab=wiki` },
           { label: ko.feature.title },
@@ -158,8 +158,8 @@ function Feature({ projectId, featureId }: { projectId: string; featureId: strin
               </JobProgress>
               {error && <ErrorBox error={error} />}
               {data.feature && <FeaturePreview key={reader.level} base={base} />}
-              <div className="small">
-                <Link to={`/projects/${projectId}?tab=wiki`}>← {ko.repo.sessionLink}</Link>
+              <div className="small feature-back">
+                <Link to={`/projects/${projectId}?tab=wiki`}>{ko.repo.sessionLink}</Link>
               </div>
             </div>
             <RepoFeatureView data={data} />

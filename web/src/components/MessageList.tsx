@@ -19,8 +19,10 @@ export function MessageList({ result }: { result: UserMessagesResult }) {
   return (
     <div>
       <div className="row-between">
-        <div className="muted small">
-          {ko.common.messages} {result.stats.human}개 · {ko.session.slashCommand} {result.stats.slashCommands}개 · 평균 {result.stats.avgChars}자
+        <div className="meta-line muted small">
+          <span>{ko.common.messages} {result.stats.human}개</span>
+          <span>{ko.session.slashCommand} {result.stats.slashCommands}개</span>
+          <span>평균 {result.stats.avgChars}자</span>
         </div>
         <button className="btn btn-small" onClick={copyAll}>
           {copied ? ko.common.copied : ko.common.copyAll}
@@ -29,14 +31,14 @@ export function MessageList({ result }: { result: UserMessagesResult }) {
       <ol className="messages">
         {result.items.map((m, i) => (
           <li key={m.index} id={`msg-${m.index}`} className={`message ${m.kind}`}>
-            <div className="message-head">
-              <span className="msg-no">{i + 1}</span>
-              <span className="muted small">{fmtDate(m.timestamp)}</span>
-              {m.kind === 'slash-command' && <span className="pill pill-blue">{ko.session.slashCommand}</span>}
+            <span className="msg-no">{i + 1}</span>
+            <div className="message-head meta-line muted small">
+              <span>{fmtDate(m.timestamp)}</span>
+              {m.kind === 'slash-command' && <span className="pill pill-gray">{ko.session.slashCommand}</span>}
               {m.viaLocalCommand && <span className="pill pill-gray">{ko.session.viaLocalCommand}</span>}
               {m.interruptedNext && <span className="pill pill-red">{ko.session.interrupted}</span>}
               {m.turnDurationSec != null && m.turnDurationSec > 0 && (
-                <span className="muted small">
+                <span>
                   {ko.session.turnDuration} {fmtSec(m.turnDurationSec)}
                 </span>
               )}

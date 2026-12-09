@@ -37,7 +37,7 @@ function PromptPart({ part, many }: { part: RepoFeaturePromptPart; many: boolean
       {(many || part.call) && <div className="small muted">{ko.feature.promptAt(part.line, part.call)}</div>}
       <PromptText segments={part.segments} />
       {onlyData && <p className="small muted">{ko.feature.promptData}</p>}
-      {part.via.length > 0 && <p className="small muted">{ko.feature.promptVia(part.via.join(' → '))}</p>}
+      {part.via.length > 0 && <p className="small muted">{ko.feature.promptVia(part.via.join(' › '))}</p>}
       {part.from.length > 0 && (
         <div className="small prompt-from">
           <span className="muted">{ko.feature.promptFrom}</span>
@@ -81,7 +81,7 @@ function AiCall({ call }: { call: RepoFeatureAiCall }) {
       <h4>{call.purpose}</h4>
       <dl className="feature-facts">
         <dt>{ko.feature.aiProvider}</dt>
-        <dd>{call.provider || '—'}</dd>
+        <dd>{call.provider || '-'}</dd>
         <dt>{ko.feature.aiModel}</dt>
         <dd>
           {call.model && <code>{call.model}</code>}
@@ -89,7 +89,7 @@ function AiCall({ call }: { call: RepoFeatureAiCall }) {
           {call.modelSource && <FileButton source={call.modelSource} />}
         </dd>
         <dt>{ko.feature.aiOutput}</dt>
-        <dd>{call.outputHandling || '—'}</dd>
+        <dd>{call.outputHandling || '-'}</dd>
       </dl>
       <PromptBlock label={ko.feature.systemPrompt} code={call.systemPrompt} />
       <PromptBlock label={ko.feature.userPrompt} code={call.userPrompt} />
@@ -107,7 +107,10 @@ export function Questions({ questions }: { questions: RepoFeatureQuestion[] }) {
         return (
           <details key={round} className="feature-round" open={round === rounds[0]}>
             <summary>
-              {ko.feature.round(round)} · {ko.feature.questionCount(list.length)}
+              <span className="meta-line feature-round-head">
+                <span>{ko.feature.round(round)}</span>
+                <span className="muted">{ko.feature.questionCount(list.length)}</span>
+              </span>
             </summary>
             <ul className="repo-list">
               {list.map((q, i) => (

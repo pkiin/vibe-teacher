@@ -1,0 +1,200 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(97.6% 0.006 265) · accent: oklch(48.6% 0.170 266) · display: system sans (--sans) · body: system sans (--sans)
+ * nav: kept, the app's top bar · signature: the readiness track; here its square nodes mark the order of a feature's user steps · states: loading, empty, error, full
+ * axes: light/grotesk-sans/cool · posture: Restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the wiki reads as one long document on purpose; quoted code, prompts and tables sit on the surface tone so what came from the repository is never mistaken for prose */
+/* 레포 위키 · 주요 기능 페이지 · 어떻게 사용하나요? · 근거 파일 보기.
+   읽는 문서다: 목차 줄 → 절(제목 + 본문), 절 사이는 여백과 가는 줄. 저장소에서 가져온 원문(코드·프롬프트)만 옅은 바탕(--surface).
+   값은 app.css 의 토큰만 쓴다. */
+:root {
+  --flow-node-min: 6.5rem;      /* 연결 그림 상자의 최소 높이 */
+  --code-max: 30rem;            /* 코드 블록이 펼쳐지는 최대 높이 */
+  --prompt-max: 26rem;          /* 프롬프트 원문의 최대 높이 */
+  --flow-max: 40rem;            /* 연결 그림 스크롤 영역의 최대 높이 */
+  --source-modal-width: 1100px; /* 근거 파일 보기 창의 너비 */
+  --line-number-width: 4.5em;
+}
+
+/* ── 위키 머리: 만든 시각 · 다시 만들기 ── */
+.repo-wiki > .card:first-child, .repo-usage > .card:first-child { margin-top: var(--space-md); }
+.repo-wiki-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); flex-wrap: wrap; }
+.repo-wiki-head > .meta-line { min-width: 0; }
+.repo-wiki .card > p { max-width: var(--measure); }
+.repo-wiki .tabs + p { max-width: var(--measure); }
+
+/* ── 절: 제목 + 본문 ── */
+.repo-section { scroll-margin-top: var(--sticky-top); }
+.repo-section > h3 { margin: 0 0 var(--space-sm); }
+.repo-section > h4 { margin-top: var(--space-lg); }
+.repo-origin { margin-left: var(--space-xs); font-weight: 400; vertical-align: middle; }
+.repo-section .markdown p, .repo-section .markdown ul, .repo-section .markdown ol { max-width: var(--measure); }
+.repo-note { max-width: var(--measure); margin-top: var(--space-md); }
+.repo-section > .repo-table-wrap, .repo-section > .repo-code, .repo-section > .repo-flow, .repo-section > .db-view { margin-block: var(--space-sm); }
+
+/* 항목 목록: 항목 사이 가는 줄 */
+.repo-list { margin: var(--space-xs) 0; padding: 0; list-style: none; }
+.repo-list > li { padding-block: var(--row-pad); border-top: var(--rule-hair) solid var(--border); overflow-wrap: anywhere; }
+.repo-list > li:last-child { border-bottom: var(--rule-hair) solid var(--border); }
+.repo-list .markdown p { margin: 0; }
+.repo-list .small { max-width: var(--measure); margin-top: var(--space-2xs); white-space: pre-line; }
+
+/* 접는 표 (줄이 많은 API 목록 등) */
+.repo-fold { margin-block: var(--space-sm); }
+.repo-fold > summary { font-weight: 600; }
+
+/* 근거: 파일 위치는 누르면 원문이 열리는 글자 */
+.repo-sources { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-sm); margin-top: var(--space-3xs); }
+.repo-source.pill { margin-left: 0; }
+.source-link { display: inline; padding: 0; border: 0; background: none; color: var(--accent); font-family: var(--mono); font-size: var(--code-font-size); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.source-link:hover { text-decoration: underline; }
+
+/* ── 원문 코드 (가져온 것: 옅은 바탕) ── */
+.repo-code { margin: var(--space-xs) 0; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-well); background: var(--surface); font-family: var(--mono); font-size: var(--code-font-size); }
+.code-block { max-height: var(--code-max); overflow: auto; white-space: pre; line-height: 1.6; overflow-wrap: normal; word-break: normal; }
+.code-block code { padding: 0; background: none; color: var(--text); font-size: inherit; word-break: normal; }
+.code-line-number { display: inline-block; margin-right: var(--space-sm); color: var(--muted); white-space: pre; user-select: none; }
+
+/* 코드 색칠 (CodeBlock.tsx). 색은 app.css 의 --syntax-* 토큰, 라이트·다크 모두 --surface 위 4.5:1 이상 */
+.syntax-keyword { color: var(--syntax-keyword); font-weight: 600; }
+.syntax-string { color: var(--syntax-string); }
+.syntax-comment { color: var(--syntax-comment); font-style: italic; }
+.syntax-number { color: var(--syntax-number); }
+.syntax-function { color: var(--syntax-function); }
+.syntax-type { color: var(--syntax-type); }
+.syntax-property { color: var(--syntax-function); }
+.syntax-slot { color: var(--syntax-slot); }
+
+/* ── 주요 기능 목록: 줄 하나에 기능 하나 ── */
+.feature-grid { display: grid; grid-template-columns: minmax(0, 1fr); margin: var(--space-sm) 0; border-bottom: var(--rule-hair) solid var(--border); }
+.feature-grid > .feature-card { display: flex; flex-direction: column; gap: var(--space-2xs); margin-top: 0; padding-block: var(--space-md); }
+.feature-card h3 { margin: 0; font-size: 1rem; }
+.feature-card .markdown p { max-width: var(--measure); margin: 0; }
+.feature-card-meta .pill { margin-left: 0; }
+
+/* ── 연결 그림: 좌표는 RepoFlowView 가 상자 위치를 재서 정한다. 여기서는 색·선·글자만 ── */
+.repo-flow { margin: var(--space-sm) 0 var(--space-md); }
+.repo-flow figcaption { max-width: var(--measure); margin-bottom: var(--space-xs); color: var(--muted); font-size: var(--font-small); }
+.flow-scroll { max-height: var(--flow-max); overflow: auto; border-block: var(--rule-hair) solid var(--border); }
+.flow-scroll:focus-visible { outline-offset: -3px; }
+.flow-canvas { position: relative; padding: var(--space-md) 0; }
+.flow-canvas svg { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.flow-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.flow-arrow { fill: var(--muted); }
+.flow-group + .flow-group { margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: var(--rule-hair) dashed var(--border); }
+.flow-group-heading { position: relative; z-index: 2; width: fit-content; max-width: 70ch; margin-bottom: var(--space-md); background: var(--bg); }
+.flow-group-heading h4 { margin: 0; }
+.flow-group-heading p { margin: var(--space-2xs) 0 0; color: var(--muted); font-size: var(--font-small); }
+.flow-columns { display: grid; gap: var(--space-xl); align-items: start; }
+.flow-column { display: flex; flex-direction: column; gap: var(--space-lg); }
+.flow-node { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2xs); width: 100%; min-height: var(--flow-node-min); padding: var(--space-sm); border: var(--rule-hair) solid var(--control-border); border-radius: var(--radius-control); background: var(--panel); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.flow-node:hover { border-color: var(--accent); background: var(--accent-soft); }
+.flow-node:active { transform: translateY(1px); }
+.flow-kind { color: var(--muted); font-size: var(--font-small); font-weight: 600; }
+.flow-description { line-height: 1.5; }
+.flow-node code { padding: 0; background: none; color: var(--muted); line-height: 1.4; overflow-wrap: anywhere; }
+
+/* ── 데이터베이스: 요약 표 + 표별 상세(접는 줄) ── */
+.db-view { display: flex; flex-direction: column; gap: var(--space-sm); }
+.db-view > p { max-width: var(--measure); margin: 0; }
+.db-overview .markdown p, .db-columns .markdown p { margin: 0; }
+.db-overview td:first-child { white-space: nowrap; }
+.db-features { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-sm); }
+.db-features .pill { margin-left: 0; }
+.db-view > .db-table:first-of-type { margin-top: var(--space-sm); }
+.db-table { border-top: var(--rule-hair) solid var(--border); scroll-margin-top: var(--sticky-top); }
+.db-table:last-child { border-bottom: var(--rule-hair) solid var(--border); }
+.db-table > summary { padding-block: var(--row-pad); }
+.db-table-head { display: inline-flex; vertical-align: baseline; }
+.db-table-name { font-weight: 600; overflow-wrap: anywhere; }
+.db-table-body { padding: 0 0 var(--space-md) var(--space-md); }
+.db-table-body h4 { margin: var(--space-md) 0 var(--space-2xs); font-size: 1rem; }
+.db-table-body > .markdown p { max-width: var(--measure); }
+.db-rules { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-xs); }
+.db-rules .pill { margin-left: 0; }
+.db-rules code, .db-columns td.mono { overflow-wrap: anywhere; }
+.db-columns .source-link { font-weight: 600; }
+.db-where { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); margin-top: var(--space-xs); }
+.db-link-answer { max-width: var(--measure); margin-top: var(--space-xs); padding-left: var(--space-sm); border-left: var(--rule-track) solid var(--border); }
+
+/* ── 주요 기능 페이지 ── */
+.feature-page > h1 { margin-bottom: 0; text-wrap: balance; }
+.feature-page > .card:first-of-type { margin-top: var(--space-md); }
+.feature-page > .card:first-of-type > .markdown p { max-width: var(--measure); font-size: var(--text-lg); line-height: 1.5; }
+.feature-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-sm) 0; }
+.feature-back { margin-top: var(--space-sm); }
+
+/* 사용 순서: 실제 순서가 있으므로 시작 화면의 눈금 네모와 같은 모양 */
+.feature-steps { margin: var(--space-sm) 0; padding: 0; list-style: none; counter-reset: feature-step; }
+.feature-steps > li { position: relative; padding: 0 0 var(--space-lg) var(--space-lg); counter-increment: feature-step; }
+.feature-steps > li::before { content: ""; position: absolute; left: 0; top: calc((1lh - var(--path-node)) / 2); width: var(--path-node); height: var(--path-node); border: var(--rule-track) solid var(--accent); border-radius: var(--radius-node); background: var(--bg); }
+.feature-steps > li::after { content: ""; position: absolute; left: calc((var(--path-node) - var(--rule-track)) / 2); top: calc((1lh + var(--path-node)) / 2); bottom: 0; border-left: var(--rule-track) solid var(--border); }
+.feature-steps > li:last-child { padding-bottom: 0; }
+.feature-steps > li:last-child::after { display: none; }
+.feature-steps > li > strong::before { content: counter(feature-step) ". "; color: var(--muted); font-variant-numeric: tabular-nums; }
+.feature-steps .markdown p { max-width: var(--measure); }
+
+/* AI 호출: 호출마다 위쪽 줄 하나 */
+.feature-ai { margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--border); }
+.feature-ai > h4 { margin: 0 0 var(--space-xs); }
+.feature-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2xs) var(--space-md); margin: 0 0 var(--space-sm); }
+.feature-facts dt { color: var(--muted); font-size: var(--font-small); }
+.feature-facts dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-xs); margin: 0; overflow-wrap: anywhere; }
+.feature-facts .pill { margin-left: 0; }
+.feature-prompt { margin-top: var(--space-md); }
+.feature-prompt-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs); margin-bottom: var(--space-2xs); }
+.prompt-part + .prompt-part { margin-top: var(--space-sm); }
+.prompt-part > p { margin: var(--space-2xs) 0 0; }
+/* 실제로 AI 에 가는 문장 (저장소 원문) */
+.prompt-text { max-height: var(--prompt-max); margin: var(--space-2xs) 0 0; padding: var(--space-sm) var(--space-md); overflow: auto; border-radius: var(--radius-well); background: var(--surface); color: var(--text); font-family: var(--mono); font-size: var(--code-font-size); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.prompt-slot { padding: 0 var(--space-3xs); border-radius: var(--radius-node); background: var(--red-soft); color: var(--syntax-slot); }
+.prompt-from { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); margin-top: var(--space-2xs); }
+.feature-code { margin-top: var(--space-2xs); }
+.feature-code > summary { color: var(--accent); font-size: var(--font-small); }
+
+/* 확인한 질문: 단계마다 접는 줄 */
+.feature-round { border-top: var(--rule-hair) solid var(--border); }
+.feature-round > summary { font-weight: 600; }
+.feature-round-head { display: inline-flex; }
+.feature-round .repo-list > li:last-child { border-bottom: 0; }
+.feature-round .repo-list strong { display: block; }
+
+/* 세션 화면에서 주요 기능으로 잇는 줄 */
+.feature-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); margin-top: var(--space-2xs); }
+.feature-links .pill { margin-left: 0; }
+
+/* ── 어떻게 사용하나요?: 본문은 GuideView(browse.css) 그대로, 여기서는 배치만 ── */
+.repo-usage > .card > p { max-width: var(--measure); }
+.repo-usage > details.repo-section > summary { font-weight: 600; }
+.repo-usage > details.repo-section > h3 { margin-top: var(--space-md); }
+
+/* 업데이트 기록 */
+.repo-history ul { margin: var(--space-2xs) 0; padding-left: var(--space-md); }
+.repo-history ul ul { margin: var(--space-3xs) 0 var(--space-xs); }
+
+/* ── 근거 파일 보기 (떠 있는 창). 내용 스크롤은 .modal-body 가 맡는다 ── */
+.source-modal { width: min(var(--source-modal-width), calc(100% - var(--space-lg))); }
+.source-document { padding: var(--space-sm) var(--space-md) var(--space-md); }
+.source-document > p { margin: 0 0 var(--space-xs); }
+.source-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-sm); margin-bottom: var(--space-xs); }
+.source-toolbar label { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--font-small); }
+.source-toolbar input { width: 12rem; min-width: 0; }
+.source-highlight-note { color: var(--accent); }
+.source-code { overflow-x: auto; border-radius: var(--radius-well); background: var(--surface); }
+.source-code:focus-visible { outline-offset: -3px; }
+.source-code pre { margin: 0; padding: var(--space-xs) 0; font-family: var(--mono); font-size: var(--code-font-size); line-height: 1.65; white-space: pre; word-break: normal; overflow-wrap: normal; }
+.source-line { display: flex; width: max-content; min-width: 100%; }
+.source-line code { padding: 0 var(--space-md) 0 var(--space-xs); border-radius: 0; background: none; color: var(--text); font-size: inherit; word-break: normal; }
+.source-line-number { position: sticky; left: 0; flex-shrink: 0; min-width: var(--line-number-width); padding: 0 var(--space-xs); border-right: var(--rule-hair) solid var(--border); background: var(--surface); color: var(--muted); text-align: right; user-select: none; }
+.source-line.highlighted { background: var(--accent-soft); box-shadow: inset var(--rule-track) 0 var(--accent); }
+.source-line.highlighted .source-line-number { background: var(--accent-soft); color: var(--accent); }
+.source-code mark { border-radius: var(--radius-node); background: var(--yellow-soft); color: var(--yellow); }
+.source-pagination { display: flex; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-sm); }
+
+@media (max-width: 720px) {
+  .source-document { padding: var(--space-xs) var(--space-sm) var(--space-sm); }
+  .source-toolbar input { width: 100%; }
+  .db-table-body { padding-left: 0; }
+  .feature-facts { grid-template-columns: minmax(0, 1fr); }
+  .feature-facts dd + dt { margin-top: var(--space-xs); }
+  .repo-code { padding: var(--space-xs) var(--space-sm); }
+}

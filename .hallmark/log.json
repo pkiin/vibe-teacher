@@ -1,0 +1,44 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "light/grotesk-sans/cool",
+  "nav": "top bar: start, guide, projects, knowledge, admin hub",
+  "footer": "none",
+  "imagery": "none",
+  "signature": "readiness track square nodes, reused for steps and progress",
+  "sections": [
+   "entry",
+   "browse",
+   "session",
+   "learn",
+   "repo",
+   "admin"
+  ],
+  "waived": [],
+  "prompt": "redesign the whole app to match the sign-in and start screens; upload as a button in projects; one admin tab",
+  "date": "2026-12-09"
+ },
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "genre": "modern-minimal",
+  "axes": "light/grotesk-sans/cool",
+  "nav": "kept: the app top bar, wordmark alone on sign-in",
+  "signature": "the readiness track: four stops on one line that fills to where you stand",
+  "sections": [
+   "sign-in: head, form behind a full-height rule, track",
+   "start: head with status rail, track, label and control rows",
+   "start ready: track, steps beside the prompt well, guide row"
+  ],
+  "waived": [],
+  "prompt": "/hallmark redesign the sign-in and start screens, technical tone, looks generated",
+  "date": "2026-12-08"
+ }
+]

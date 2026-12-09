@@ -162,10 +162,10 @@ npm workspaces 기반의 TypeScript 모노레포입니다.
 ```text
 shared/    도메인 타입, API DTO, LLM 출력 스키마 (zod)
 server/    Hono API: 도구별 기록 파서, 세션 인덱스, AI 분석·위키·학습·인증·저장소, 올린 기록과 저장소 받기·zip 풀기(upload)
-web/       Vite + React 19 UI (한국어), 화면 렌더링 테스트
+web/       Vite + React 19 UI (한국어), 화면 렌더링 테스트. 스타일은 web/src/styles/ 의 공용 app.css 와 영역별 파일
 scripts/   개발 서버 실행, DB 준비, 관리자 통계 조회, 다중 계정 ACL, Windows 설치 묶음(package·release-lib·zip)
 docs/      설정·개발·로그인·서버 운영·기능·AI·Supabase 저장 문서
 supabase/  migrations(회원·승인·RLS·AI 호출 기록·관리자 사용 현황 집계 함수), tests(RLS 검증 SQL)
 ```
 
-세부 모듈 구조와 변경 시 지켜야 할 규칙은 [AGENT.md](../AGENT.md)에 있습니다. `plan.md`는 초기 설계이며 현재 동작은 코드와 사용자 문서를 기준으로 확인합니다.
+세부 모듈 구조와 변경 시 지켜야 할 규칙은 [AGENT.md](../AGENT.md)에 있습니다. 화면 디자인의 고정 값은 저장소 루트의 [design.md](../design.md), 화면을 고칠 때의 규칙은 AGENT.md의 "화면과 한국어 설명"에 있습니다. `plan.md`는 초기 설계이며 현재 동작은 코드와 사용자 문서를 기준으로 확인합니다.

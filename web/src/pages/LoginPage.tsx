@@ -9,6 +9,11 @@ export function LoginPage() {
   return me?.mode === 'supabase' ? <CloudLoginPage /> : <HomeTokenLoginPage />;
 }
 
+/** 로그인 전 화면의 위쪽 줄. 로그인한 뒤의 메뉴 줄과 같은 자리에 앱 이름만 둔다. */
+function EntryBar() {
+  return <header className="topbar"><span className="brand"><span className="brand-name">{ko.appName}</span></span></header>;
+}
+
 function HomeTokenLoginPage() {
   const { login, me } = useAuth();
   const [username, setUsername] = useState('');
@@ -48,34 +53,35 @@ function HomeTokenLoginPage() {
   };
 
   return (
-    <div className="login">
-      <div className="login-card card">
-        <h1>{ko.login.title}</h1>
-        <p className="muted">{ko.login.subtitle}</p>
-        <form onSubmit={submit} className="form-grid">
-          <label className="field">
-            {ko.login.username}
-            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" placeholder="user01" autoFocus />
-          </label>
-          <label className="field">
-            {ko.login.token}
-            <input type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="current-password" placeholder={ko.login.tokenPlaceholder} />
-          </label>
-          {error && <div className="notice notice-error">{error}</div>}
-          <div>
+    <div className="entry">
+      <EntryBar />
+      <main className="entry-body entry-body-token">
+        <section className="entry-form">
+          <h1>{ko.login.title}</h1>
+          <p className="entry-lead">{ko.login.subtitle}</p>
+          <form onSubmit={submit} className="form-grid">
+            <label className="field">
+              {ko.login.username}
+              <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" placeholder="user01" autoFocus />
+            </label>
+            <label className="field">
+              {ko.login.token}
+              <input type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="current-password" placeholder={ko.login.tokenPlaceholder} />
+            </label>
+            {error && <div className="notice notice-error">{error}</div>}
             <button className="btn btn-primary" type="submit" disabled={busy || !username.trim() || !token.trim()}>
               {ko.login.submit}
             </button>
-          </div>
-        </form>
-        <details className="login-help" open>
+          </form>
+        </section>
+        <details className="entry-help entry-side" open>
           <summary>{ko.login.howTitle}</summary>
           <ol>
             <li>{ko.login.how1}</li>
             <li>
               {ko.login.how2(me?.serviceUser ?? '')}
               {command && (
-                <div className="cmd-box">
+                <div className="entry-cmd">
                   <code>{command}</code>
                   <button className="btn btn-small" type="button" onClick={copy}>
                     {copied ? ko.common.copied : ko.login.copy}
@@ -87,7 +93,7 @@ function HomeTokenLoginPage() {
           </ol>
           <p className="muted small">{ko.login.note}</p>
         </details>
-      </div>
+      </main>
     </div>
   );
 }
@@ -116,27 +122,35 @@ function CloudLoginPage() {
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   };
-  return <main className="welcome-auth">
-    <section className="welcome-intro">
-      <span className="eyebrow">{ko.appName}</span>
-      <h1>{text.title}</h1><p>{text.subtitle}</p>
-      <ul className="welcome-stages">{Object.entries(ko.start.stages).map(([id, stage]) => <li key={id}><strong>{stage.title}</strong><span>{stage.description}</span></li>)}</ul>
-      <p className="muted small">{text.storage}</p>
-    </section>
-    <section className="login-card card">
-      <h2>{joining ? text.signup : text.login}</h2>
-      <p className="muted">{text.accountNote}</p>
-      <form className="form-grid" onSubmit={submit}>
-        <label className="field">{text.email}<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        <label className="field">{text.password}<input type="password" autoComplete={joining ? 'new-password' : 'current-password'} minLength={joining ? 8 : 1} maxLength={256} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-        {joining && <label className="field">{text.confirmPassword}<input type="password" autoComplete="new-password" minLength={8} maxLength={256} required value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>}
-        {joining && <p className="muted small">{text.passwordHint}</p>}
-        {error && <p role="alert" className="notice notice-error">{error}</p>}
-        {message && <p role="status" className="notice">{message}</p>}
-        <button className="btn btn-primary" disabled={busy} type="submit">{busy ? ko.common.loading : joining ? text.signup : text.login}</button>
-        <button className="link" type="button" disabled={busy} onClick={() => { setJoining(!joining); setError(''); setMessage(''); setPassword(''); setConfirm(''); }}>{joining ? text.haveAccount : text.needAccount}</button>
-      </form>
-      <ResendConfirmation initialEmail={email} requestedAt={requestedAt} />
-    </section>
-  </main>;
+  return <div className="entry">
+    <EntryBar />
+    <main className="entry-body">
+      <section className="entry-head">
+        <h1>{text.title}</h1>
+        <p className="entry-lead">{text.subtitle}</p>
+      </section>
+      <section className="entry-form entry-side">
+        <h2>{joining ? text.signup : text.login}</h2>
+        <p className="muted">{text.accountNote}</p>
+        <form className="form-grid" onSubmit={submit}>
+          <label className="field">{text.email}<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+          <label className="field">{text.password}<input type="password" autoComplete={joining ? 'new-password' : 'current-password'} minLength={joining ? 8 : 1} maxLength={256} required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+          {joining && <label className="field">{text.confirmPassword}<input type="password" autoComplete="new-password" minLength={8} maxLength={256} required value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>}
+          {joining && <p className="muted small">{text.passwordHint}</p>}
+          {error && <p role="alert" className="notice notice-error">{error}</p>}
+          {message && <p role="status" className="notice">{message}</p>}
+          <button className="btn btn-primary" disabled={busy} type="submit">{busy ? ko.common.loading : joining ? text.signup : text.login}</button>
+          <p className="entry-switch">
+            <span className="muted">{joining ? text.haveAccount : text.needAccount}</span>
+            <button className="link" type="button" disabled={busy} onClick={() => { setJoining(!joining); setError(''); setMessage(''); setPassword(''); setConfirm(''); }}>{joining ? text.login : text.signup}</button>
+          </p>
+        </form>
+        <ResendConfirmation initialEmail={email} requestedAt={requestedAt} />
+      </section>
+      <div className="entry-path">
+        <ol className="path">{Object.entries(ko.start.stages).map(([id, stage]) => <li key={id} className="path-stop"><span className="path-node" aria-hidden="true" /><strong>{stage.title}</strong><span className="path-note">{stage.description}</span></li>)}</ol>
+        <p className="muted small entry-note">{text.storage}</p>
+      </div>
+    </main>
+  </div>;
 }

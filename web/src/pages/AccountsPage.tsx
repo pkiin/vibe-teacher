@@ -22,11 +22,14 @@ export function AccountsPage() {
   return (
     <div className="page">
       <Breadcrumb items={[{ label: ko.accounts.title }]} />
-      <h1>{ko.accounts.title}</h1>
+      <div className="page-head">
+        <h1>{ko.accounts.title}</h1>
+        {me?.canUpload && <Link className="btn" to="/upload">{ko.nav.upload}</Link>}
+      </div>
       {loading && <Loading />}
       {error && <ErrorBox error={error} onRetry={reload} />}
       {data && readable.length === 0 && <Notice kind="warn">{me?.canUpload && !me.canManageInstallation ? ko.upload.emptyStart : ko.accounts.empty}</Notice>}
-      {data && me?.canUpload && !data.some((a) => a.kind === 'upload') && <p className="muted">{readable.length > 0 && `${ko.upload.emptyStart} `}<Link to="/upload">{ko.nav.upload} →</Link></p>}
+      {data && me?.canUpload && readable.length > 0 && !data.some((a) => a.kind === 'upload') && <p className="muted">{ko.upload.emptyStart}</p>}
       <div className="card-grid">{data?.map((a) => <AccountCard key={a.id} account={a} />)}</div>
     </div>
   );

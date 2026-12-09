@@ -37,7 +37,7 @@ set is_admin = true, approved = true
 where user_id = (select id from auth.users where email = 'admin@example.com');
 ```
 
-관리자는 이 앱에서 회원가입한 본인 계정에 위 SQL로 권한을 지정합니다. Supabase 대시보드에 별도의 관리자 로그인 계정을 만들거나 Auth 사용자의 `role`·`is_super_admin`을 변경하지 않습니다. 로그인한 상태라면 앱의 "승인 상태 확인"을 누르거나 다시 로그인하면 회원 관리·사용 현황 메뉴가 표시됩니다.
+관리자는 이 앱에서 회원가입한 본인 계정에 위 SQL로 권한을 지정합니다. Supabase 대시보드에 별도의 관리자 로그인 계정을 만들거나 Auth 사용자의 `role`·`is_super_admin`을 변경하지 않습니다. 로그인한 상태라면 앱의 "승인 상태 확인"을 누르거나 다시 로그인하면 위쪽 메뉴에 **관리자** 탭이 생기고 그 안에서 회원 관리·사용 현황을 엽니다.
 
 `vt_members`는 본인만 읽을 수 있고, 승인·관리자 여부·OS 계정 연결은 회원이 직접 고칠 수 없습니다. 회원 관리는 관리자 여부를 다시 검사하는 SQL 함수만 사용합니다. `vt_documents`·`vt_events`에는 인증한 사용자 ID와 일치하는 행만 허용하는 [Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)가 적용되며, 관리자도 다른 회원의 학습 행을 읽는 우회 정책은 없습니다. 관리자 메뉴의 [사용 현황](deployment.md#회원-사용-현황-관리자)은 관리자 여부를 다시 검사하는 SQL 함수(`vt_admin_usage`)가 회원별 활동을 **횟수와 날짜로만** 모아 돌려주는 것으로, 질문·답·문제 내용, 정답 여부, 프로젝트·세션 이름은 돌려주지 않고 표의 RLS도 바꾸지 않습니다. 서버는 Supabase의 `/auth/v1/user`로 사용자를 확인하고 HttpOnly 쿠키로 로그인·갱신 토큰을 관리합니다.
 

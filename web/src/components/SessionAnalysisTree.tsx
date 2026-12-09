@@ -23,7 +23,7 @@ export function SessionAnalysisTree({ projectId, data }: { projectId: string; da
                   <Link to={sessionAnalysisPath(doc.sessionKey)}>{doc.title}</Link>{' '}
                   <span className={`pill ${doc.status === 'complete' ? 'pill-green' : 'pill-yellow'}`}>{ko.analysis[doc.status]}</span>
                 </summary>
-                <p className="small muted"><time dateTime={doc.createdAt}>{fmtDate(doc.createdAt)}</time>{doc.stale ? ` · ${ko.analysis.stale}` : ''}</p>
+                <p className="small muted meta-line"><time dateTime={doc.createdAt}>{fmtDate(doc.createdAt)}</time>{doc.stale && <span>{ko.analysis.stale}</span>}</p>
                 {doc.summary && <p className="small">{doc.summary}</p>}
                 <ul className="small">
                   {doc.sections.filter((section) => section !== 'security' || SECURITY_REVIEW_VISIBLE).map((section) => <li key={section}><Link to={sessionAnalysisPath(doc.sessionKey, section)}>{ko.analysis.sections[section]}</Link></li>)}
@@ -32,7 +32,7 @@ export function SessionAnalysisTree({ projectId, data }: { projectId: string; da
             </li>
           ))}
         </ul>
-        <Link className="small" to={`/projects/${projectId}?tab=sessions`}>{ko.analysis.browseSessions} →</Link>
+        <Link className="small" to={`/projects/${projectId}?tab=sessions`}>{ko.analysis.browseSessions}</Link>
       </details>
     </nav>
   );

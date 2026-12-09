@@ -167,7 +167,7 @@ export function FeatureCards({ projectId, features }: { projectId: string; featu
             <Link to={`/projects/${projectId}/features/${f.id}`}>{f.name}</Link>
           </h3>
           <MiniMarkdown text={f.summary} />
-          <div className="small muted feature-card-meta">
+          <div className="small muted meta-line feature-card-meta">
             <span>{ko.feature.files(f.files.length)}</span>
             {!!f.tables?.length && <span>{ko.feature.tables(f.tables.length)}</span>}
             {f.sessions.length > 0 && <span>{ko.feature.sessions(f.sessions.length)}</span>}
@@ -302,10 +302,10 @@ export function RepoWikiView({ projectId }: { projectId: string }) {
   return (
     <SourceContext.Provider value={setSource}><FeatureContext.Provider value={features}><div className="repo-wiki">
       <div className="card">
-        <div className="concept-head">
-          <span className="small muted grow">
-            {ko.repo.meta(fmtDate(wiki.builtAt), wiki.inputs.sessions.length, wiki.inputs.repo.fileCount)}
-            {git ? ` · ${git}` : ''}
+        <div className="repo-wiki-head">
+          <span className="small muted grow meta-line">
+            <span>{ko.repo.meta(fmtDate(wiki.builtAt), wiki.inputs.sessions.length, wiki.inputs.repo.fileCount)}</span>
+            {git && <span>{git}</span>}
           </span>
           {button}
         </div>

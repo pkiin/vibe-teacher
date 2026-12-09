@@ -15,8 +15,8 @@ export function ConceptList({ concepts, onJump, coveredIds }: { concepts: Concep
               <FocusChip focus={{ kind: 'concept', id: c.id }} label={c.name} className="concept-name" />
             </h3>
             <span className="pill pill-outline">{c.category}</span>
-            <span className={`pill ${c.level === 'beginner' ? 'pill-green' : 'pill-yellow'}`}>{ko.concepts.level[c.level]}</span>
-            {c.llm && <span className="pill pill-blue">AI</span>}
+            <span className="pill pill-outline">{ko.concepts.level[c.level]}</span>
+            {c.llm && <span className="pill pill-gray">AI</span>}
             {c.contextKind === 'mention' && <span className="pill pill-outline">{ko.concepts.mentionOnly}</span>}
             {coveredIds?.has(c.id) && <span className="pill pill-gray">{ko.understand.covered}</span>}
           </div>

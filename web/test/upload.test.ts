@@ -11,6 +11,8 @@ import { fmtBytes, planUpload, uploadGroup, type PickedFile } from '../src/lib/u
 import { expandZips } from '../src/lib/zip';
 import { zipOf } from '../../shared/test/zip-helper';
 import { UploadLocations, UploadPage } from '../src/pages/UploadPage';
+import { AccountsPage } from '../src/pages/AccountsPage';
+import { ProjectsPage } from '../src/pages/ProjectsPage';
 
 const MB = 1024 * 1024;
 const state = vi.hoisted(() => ({ me: null as unknown as AuthMeResponse, status: null as unknown as UploadStatusResponse | null }));
@@ -110,13 +112,18 @@ describe('zip 으로 묶은 대화 기록', () => {
 });
 
 describe('기록 올리기 화면', () => {
-  it('올릴 수 있는 사람에게만 위쪽 메뉴에 보인다', () => {
+  it('위쪽 메뉴가 아니라 내 프로젝트 화면 안의 버튼으로, 올릴 수 있는 사람에게만 보인다', () => {
     state.me = member;
-    expect(render(createElement(Layout, null, createElement('p', null, '본문')))).not.toContain('href="/upload"');
+    expect(render(createElement(AccountsPage))).not.toContain('href="/upload"');
+    expect(render(createElement(ProjectsPage))).not.toContain('href="/upload"');
     state.me = { ...member, canUpload: true };
-    const html = render(createElement(Layout, null, createElement('p', null, '본문')));
-    expect(html).toContain('href="/upload"');
-    expect(html).toContain(ko.nav.upload);
+    for (const page of [AccountsPage, ProjectsPage]) {
+      const html = render(createElement(page));
+      expect(html).toContain('href="/upload"');
+      expect(html).toContain(ko.nav.upload);
+    }
+    // 위쪽 메뉴에는 두지 않는다
+    expect(render(createElement(Layout, null, createElement('p', null, '본문')))).not.toContain('href="/upload"');
   });
 
   it('도구별 기록 폴더를 운영체제에 맞게 안내한다', () => {

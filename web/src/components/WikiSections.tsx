@@ -17,7 +17,7 @@ export function SessionSummaryCard({ enrichment }: { enrichment: EnrichmentRecor
       <h4 className="enrich-title">
         {s.title}{' '}
         <span className={`pill ${s.outcome === 'completed' ? 'pill-green' : s.outcome === 'partial' ? 'pill-yellow' : 'pill-gray'}`}>{ko.enrich.outcome[s.outcome]}</span>
-        <span className="pill pill-yellow">AI</span>
+        <span className="pill pill-gray">AI</span>
       </h4>
       <p className="enrich-oneliner">{s.oneLiner}</p>
       <details>
@@ -29,7 +29,7 @@ export function SessionSummaryCard({ enrichment }: { enrichment: EnrichmentRecor
             <ul className="features">
               {s.features.map((f, i) => (
                 <li key={i}>
-                  <strong>{f.name}</strong> — {f.detail}
+                  <strong>{f.name}</strong>: {f.detail}
                 </li>
               ))}
             </ul>

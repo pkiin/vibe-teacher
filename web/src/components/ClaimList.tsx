@@ -14,8 +14,14 @@ export function ClaimList({ claimIds, snapshot, onJump }: { claimIds: string[]; 
       {claims.map((c) => (
         <li key={c.id}>
           <span className={`pill ${KIND_PILL[c.kind] ?? 'pill-gray'} claim-kind`}>{ko.wiki.claimKind[c.kind] ?? c.kind}</span>
-          {c.origin === 'llm' && <span className="pill pill-yellow">{ko.wikiAi.claimBadge}</span>} <InlineText text={c.statement} />
-          {c.limits.length > 0 && <div className="small muted">{c.limits.join(' · ')}</div>}
+          {c.origin === 'llm' && <span className="pill pill-gray">{ko.wikiAi.claimBadge}</span>} <InlineText text={c.statement} />
+          {c.limits.length > 0 && (
+            <div className="claim-limits meta-line small muted">
+              {c.limits.map((l) => (
+                <span key={l}>{l}</span>
+              ))}
+            </div>
+          )}
           {c.evidenceIds.length > 0 && (
             <details className="evidence">
               <summary>

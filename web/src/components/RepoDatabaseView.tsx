@@ -69,13 +69,12 @@ function TableDetail({ t, open }: { t: RepoDbTable; open: boolean }) {
   return (
     <details className="db-table" id={dbAnchor(t.id)} open={open}>
       <summary>
-        <span className="db-table-head">
+        <span className="meta-line db-table-head">
           <span className="mono db-table-name">{label(t)}</span>
-          <span className="pill pill-outline">{ko.db.kind[t.kind]} · {t.via}</span>
-          <span className="small muted">
-            {ko.db.columns(t.columns.length)}
-            {uses.length > 0 && ` · ${ko.db.featureCount(uses.length)}`}
-          </span>
+          <span className="small muted">{ko.db.kind[t.kind]}</span>
+          <span className="small muted">{t.via}</span>
+          <span className="small muted">{ko.db.columns(t.columns.length)}</span>
+          {uses.length > 0 && <span className="small muted">{ko.db.featureCount(uses.length)}</span>}
         </span>
       </summary>
       <div className="db-table-body">
@@ -132,7 +131,7 @@ function TableDetail({ t, open }: { t: RepoDbTable; open: boolean }) {
                     <td>
                       <Rules c={c} />
                     </td>
-                    <td>{c.description ?? <span className="muted">—</span>}</td>
+                    <td>{c.description ?? <span className="muted">-</span>}</td>
                   </tr>
                 ))}
               </tbody>
