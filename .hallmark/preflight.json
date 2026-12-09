@@ -1,0 +1,12 @@
+{
+  "scanned": "2026-12-08",
+  "findings": {
+    "fonts": "system sans (--sans, Noto Sans KR included) + system mono, no web font (web/src/styles/app.css:38-39)",
+    "palette": "hex custom properties, light and dark (web/src/styles/app.css:12-37, 41-69), accent #3155be",
+    "motion": "no library; short colour transitions; reduced-motion fallback (web/src/styles/app.css)",
+    "spacing": "density variables --space, --card-padding, --control-height (web/src/styles/app.css:7-11, 70-77)",
+    "framework": "Vite 8 + React 19 + react-router 8 (web/package.json), Korean UI"
+  },
+  "preserve": ["colour tokens", "font stack", "display settings (font size, density, theme)", "copy and wiring"],
+  "introduce": ["space, type-step and motion tokens in web/src/styles/entry.css", "the readiness track", "hairline composition on the sign-in and start screens"]
+}

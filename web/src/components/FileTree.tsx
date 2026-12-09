@@ -64,8 +64,16 @@ function compress(dir: Dir): Dir {
 const total = (d: Dir) => d.counts.created + d.counts.modified + d.counts.deleted;
 
 function Counts({ counts }: { counts: Record<FileStatus, number> }) {
-  const parts = (['created', 'modified', 'deleted'] as FileStatus[]).filter((s) => counts[s] > 0).map((s) => `${ko.built.status[s]} ${counts[s]}`);
-  return <span className="muted small tree-counts">{parts.join(' · ')}</span>;
+  const parts = (['created', 'modified', 'deleted'] as FileStatus[]).filter((s) => counts[s] > 0);
+  return (
+    <span className="muted small tree-counts">
+      {parts.map((s) => (
+        <span key={s}>
+          {ko.built.status[s]} {counts[s]}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 function FileRow({ e, onJump }: { e: Entry; onJump?: (i: number) => void }) {

@@ -25,9 +25,9 @@ type Open = 'check' | 'quiz' | 'explain' | 'wrong' | null;
 export function KnowledgeSourceLinks({ conceptId, sources }: { conceptId: string; sources: KnowledgeSource[] }) {
   const unique = [...new Map(sources.map((source) => [source.sessionKey, source])).values()];
   if (!unique.length) return null;
-  const links = (list: KnowledgeSource[]) => <ul>{list.map((src) => <li key={src.sessionKey}>
+  const links = (list: KnowledgeSource[]) => <ul>{list.map((src) => <li key={src.sessionKey} className="meta-line">
     <Link to={sessionAnalysisPath(src.sessionKey, conceptAnchor(conceptId))}>{src.sessionTitle}</Link>
-    {' · '}<Link className="muted" to={`/projects/${src.projectId}?tab=wiki`}>{src.projectName} {ko.analysis.projectLink}</Link>
+    <Link className="muted" to={`/projects/${src.projectId}?tab=wiki`}>{src.projectName} {ko.analysis.projectLink}</Link>
   </li>)}</ul>;
   return <div className="small knowledge-sources">
     <strong>{ko.analysis.related}</strong>
@@ -87,8 +87,8 @@ export function KnowledgeCard({ entry, concept, learner, sessionKey, writing = f
           <summary>{ko.knowledge.mentions(entry.mentions.length)}</summary>
           <ul>
             {entry.mentions.map((m) => (
-              <li key={`${m.sessionKey}:${m.messageIndex}`}>
-                <code>{m.snippet}</code> <span className="muted">— {m.sessionTitle}</span>
+              <li key={`${m.sessionKey}:${m.messageIndex}`} className="meta-line">
+                <code>{m.snippet}</code><span className="muted">{m.sessionTitle}</span>
               </li>
             ))}
           </ul>
@@ -97,32 +97,32 @@ export function KnowledgeCard({ entry, concept, learner, sessionKey, writing = f
       <div className="wiki-buttons">
         {/* '알고 있어요'는 바로 기록하지 않고 OX 확인 문제를 연다. 맞히면 서버가 기록한다 */}
         {s.selfReport !== 'known' && (
-          <button className="btn btn-small" aria-expanded={open === 'check'} onClick={() => toggle('check')}>
+          <button className="btn btn-small btn-quiet" aria-expanded={open === 'check'} onClick={() => toggle('check')}>
             {ko.knowledge.known}
           </button>
         )}
         <button className="btn btn-small" aria-expanded={open === 'quiz'} onClick={() => toggle('quiz')}>
           {ko.knowledge.quiz}
         </button>
-        <button className="btn btn-small" aria-expanded={open === 'explain'} onClick={() => (focus ? showExplain() : toggle('explain'))}>
+        <button className="btn btn-small btn-quiet" aria-expanded={open === 'explain'} onClick={() => (focus ? showExplain() : toggle('explain'))}>
           {ko.knowledge.explain}
         </button>
         {/* 질문은 세션 근거로 답한다. 분석 화면 안이면 도움 패널을, 밖이면 이 개념이 나온 분석 문서의 질문 탭을 연다 */}
         {focus ? (
-          <button className="btn btn-small" onClick={() => focus.show({ kind: 'concept', id: entry.conceptId }, 'ask')}>
+          <button className="btn btn-small btn-quiet" onClick={() => focus.show({ kind: 'concept', id: entry.conceptId }, 'ask')}>
             {ko.help.askAbout}
           </button>
         ) : askSource && (
-          <Link className="btn btn-small" to={askConceptPath(askSource.sessionKey, entry.conceptId)} title={ko.knowledge.askIn(askSource.sessionTitle)}>
+          <Link className="btn btn-small btn-quiet" to={askConceptPath(askSource.sessionKey, entry.conceptId)} title={ko.knowledge.askIn(askSource.sessionTitle)}>
             {ko.help.askAbout}
           </Link>
         )}
         {canCorrect ? (
-          <button className="btn btn-small" aria-expanded={open === 'wrong'} onClick={() => toggle('wrong')}>
+          <button className="btn btn-small btn-quiet" aria-expanded={open === 'wrong'} onClick={() => toggle('wrong')}>
             {ko.knowledge.wrong}
           </button>
         ) : (
-          <button className="btn btn-small" disabled={busy || s.selfReport === 'unsure'} onClick={() => run(async () => { await learner.selfReport(entry.conceptId, 'unsure'); showExplain(); })}>
+          <button className="btn btn-small btn-quiet" disabled={busy || s.selfReport === 'unsure'} onClick={() => run(async () => { await learner.selfReport(entry.conceptId, 'unsure'); showExplain(); })}>
             {ko.knowledge.unsure}
           </button>
         )}

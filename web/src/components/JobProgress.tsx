@@ -45,7 +45,7 @@ export function JobProgress({ job, jobs = job ? [job] : [], busy = false, prepar
     <p>{text}</p>
     <progress max={100} value={percent} aria-label={label ?? ko.work.title} />
     <ol className="work-steps" aria-hidden="true">{ko.work.steps.map((name, index) => <li key={name} className={index <= step ? 'work-step-reached' : ''}>{name}</li>)}</ol>
-    <div className="work-footer"><span className="small muted">{progress.phase === 'done' || failed ? text : ko.work.cheer}{progress.aiCalls > 0 ? ` · ${ko.work.calls(progress.aiCalls)}` : ''}</span>{children}</div>
+    <div className="work-footer"><span className="small muted meta-line"><span>{progress.phase === 'done' || failed ? text : ko.work.cheer}</span>{progress.aiCalls > 0 && <span>{ko.work.calls(progress.aiCalls)}</span>}</span>{children}</div>
     {busy && !failed && progress.phase !== 'done' && <p className="small muted work-estimate">{ko.work.estimate}</p>}
   </div>;
 }

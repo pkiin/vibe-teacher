@@ -23,7 +23,7 @@ export function Modal({ open, title, onClose, className = '', children }: { open
       if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) onClose();
     }}>
       <div className="modal-head"><h2 id={titleId}>{title}</h2><button type="button" className="btn btn-small" onClick={onClose} aria-label={ko.settings.close}>×</button></div>
-      {children}
+      <div className="modal-body">{children}</div>
     </dialog>, document.body,
   );
 }

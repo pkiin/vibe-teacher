@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Account, AuthMeResponse } from '@vibe-teacher/shared';
 import { Layout } from '../src/components/Layout';
 import { AccountsPage } from '../src/pages/AccountsPage';
+import { AdminPage } from '../src/pages/AdminPage';
+import { adminSections } from '../src/lib/admin-sections';
 import { SourcesPage } from '../src/pages/SourcesPage';
 
 const state = vi.hoisted(() => ({ me: null as AuthMeResponse | null, accounts: null as Account[] | null }));
@@ -19,22 +21,52 @@ const render = (me: Partial<AuthMeResponse>) => {
   state.me = { mode: 'supabase', authenticated: true, isAdmin: true, deployment: 'ssh', ...me } as AuthMeResponse;
   const nav = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Layout, null, null)));
   const page = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(SourcesPage)));
-  return { nav, page };
+  /** 관리자 탭 안에서 들어갈 수 있는 화면 주소 */
+  const admin = adminSections(state.me).map((s) => s.to);
+  return { nav, page, admin };
 };
 
 describe('소스 설정 탭', () => {
   it('SSH 터널 서버에 다른 계정으로 접속한 관리자에게는 탭과 화면을 보여 주지 않고 회원 관리는 남긴다', () => {
-    const { nav, page } = render({ osUser: 'user99', canManageInstallation: false });
-    expect(nav).not.toContain('href="/sources"');
-    expect(nav).toContain('href="/members"');
+    const { nav, page, admin } = render({ osUser: 'user99', canManageInstallation: false });
+    expect(nav).toContain('href="/admin"');
+    expect(admin).not.toContain('/sources');
+    expect(admin).toContain('/members');
     expect(page).not.toContain('<h2>스캔 범위</h2>');
   });
 
   it('서버 실행 계정으로 접속한 관리자에게는 탭과 스캔 범위를 보여 준다', () => {
-    const { nav, page } = render({ osUser: 'ubuntu', canManageInstallation: true });
-    expect(nav).toContain('href="/sources"');
+    const { nav, page, admin } = render({ osUser: 'ubuntu', canManageInstallation: true });
+    expect(nav).toContain('href="/admin"');
+    expect(admin).toContain('/sources');
     expect(page).toContain('<h2>스캔 범위</h2>');
     expect(page).toContain('/home 전체 (모든 계정)');
+  });
+});
+
+describe('관리자 탭', () => {
+  it('소스 설정·회원 관리·사용 현황을 위쪽 메뉴에 따로 두지 않고 관리자 탭 안의 목록에서 들어간다', () => {
+    const { nav, admin } = render({ canManageInstallation: true });
+    for (const to of ['/sources', '/members', '/admin/usage', '/upload']) expect(nav).not.toContain(`href="${to}"`);
+    expect(nav).toContain('>관리자</a>');
+    expect(admin).toEqual(['/sources', '/members', '/admin/usage']);
+    const hub = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(AdminPage)));
+    for (const to of admin) expect(hub).toContain(`href="${to}"`);
+    expect(hub).toContain('<h1>관리자</h1>');
+  });
+
+  it('관리 화면을 하나도 볼 수 없는 회원에게는 관리자 탭을 보여 주지 않는다', () => {
+    const { nav, admin } = render({ isAdmin: false, canManageInstallation: false });
+    expect(admin).toEqual([]);
+    expect(nav).not.toContain('href="/admin"');
+  });
+
+  it('기록을 올릴 수 있는 사람에게는 내 프로젝트 화면 안에 기록 올리기 버튼을 보여 준다', () => {
+    render({ canUpload: true });
+    const page = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(AccountsPage)));
+    expect(page).toContain('href="/upload"');
+    render({ canUpload: false });
+    expect(renderToStaticMarkup(createElement(MemoryRouter, null, createElement(AccountsPage)))).not.toContain('href="/upload"');
   });
 });
 

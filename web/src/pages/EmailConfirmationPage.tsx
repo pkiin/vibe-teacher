@@ -8,23 +8,28 @@ export function EmailConfirmationPage({ status }: { status: EmailConfirmationSta
   const message = text.states[status];
   const checking = status === 'checking';
   const confirmed = status === 'confirmed';
-  return <main className="email-confirmation">
-    <section className={`card email-confirmation-card${confirmed ? ' is-confirmed' : checking ? '' : ' is-error'}`} aria-labelledby="email-confirmation-title">
-      <p className="eyebrow">{ko.appName}</p>
-      <ol className="email-confirmation-steps" aria-label={text.stepsLabel}>
-        <li className="is-complete">{text.steps[0]}</li>
-        <li aria-current="step" className={confirmed ? 'is-complete' : ''}>{text.steps[1]}</li>
-        <li>{text.steps[2]}</li>
+  // 눈금은 지금 서 있는 단계까지 채운다: 가입 요청은 끝났고, 인증이 확인되면 로그인만 남는다.
+  const reached = confirmed ? 2 : 1;
+  return <div className="entry">
+    <header className="topbar"><span className="brand"><span className="brand-name">{ko.appName}</span></span></header>
+    <main className="entry-body">
+      <section className="entry-head" aria-labelledby="email-confirmation-title">
+        <div role={checking || confirmed ? 'status' : 'alert'} aria-live="polite" aria-busy={checking}>
+          <h1 id="email-confirmation-title">{message.title}</h1>
+          <p className="entry-lead">{message.description}</p>
+        </div>
+        {!checking && <a className="btn btn-primary" href="/">{text.login}</a>}
+        {!checking && !confirmed && <ResendConfirmation initiallyOpen />}
+      </section>
+      <ol className="path entry-side" aria-label={text.stepsLabel}>
+        {text.steps.map((step, index) => (
+          <li key={step} aria-current={index === reached ? 'step' : undefined} className={`path-stop${index < reached ? ' is-passed' : ''}${index === reached ? ' is-selected' : ''}`}>
+            <span className="path-node" aria-hidden="true" /><strong>{step}</strong>
+          </li>
+        ))}
       </ol>
-      <div role={checking || confirmed ? 'status' : 'alert'} aria-live="polite" aria-busy={checking}>
-        <span className="email-confirmation-icon" aria-hidden="true">{checking ? '…' : confirmed ? '✓' : '!'}</span>
-        <h1 id="email-confirmation-title">{message.title}</h1>
-        <p className="muted">{message.description}</p>
-      </div>
-      {!checking && <a className="btn btn-primary" href="/">{text.login}</a>}
-      {!checking && !confirmed && <ResendConfirmation initiallyOpen />}
-    </section>
-  </main>;
+    </main>
+  </div>;
 }
 
 export function EmailConfirmationFlow({ result }: { result: Promise<EmailConfirmationResult> }) {

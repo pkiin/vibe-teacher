@@ -32,11 +32,10 @@ function QuestionItem({ q }: { q: MyQuestion }) {
   return (
     <li>
       <p className="my-question">{q.question}</p>
-      <span className="small muted">
+      <div className="meta-line small muted">
         <time dateTime={q.askedAt}>{new Date(q.askedAt).toLocaleDateString('ko-KR')}</time>
-        {' · '}
         <Link to={to}>{q.sessionTitle ?? ko.memory.openSession}</Link>
-      </span>
+      </div>
       {q.answer && (
         <details className="evidence">
           <summary>{ko.memory.showAnswer}</summary>
@@ -56,13 +55,13 @@ function SolvedItem({ q }: { q: SolvedQuestion }) {
   return (
     <li>
       <p className="my-question">{q.prompt}</p>
-      <span className="small muted">
+      <div className="meta-line small muted">
         <time dateTime={q.answeredAt}>{new Date(q.answeredAt).toLocaleDateString('ko-KR')}</time>
-        {q.conceptNames.length > 0 && <> · {q.conceptNames.join(', ')}</>}
-      </span>
-      {/* 맞힌 문제만 표시하고 틀린 문제는 따로 표시하지 않는다 */}
-      {q.grade === 'correct' && !q.feedback && <span className="pill pill-green">{ko.memory.solvedMark}</span>}
-      {q.feedback && <span className="pill pill-outline">{ko.memory.flagged}</span>}
+        {q.conceptNames.length > 0 && <span>{q.conceptNames.join(', ')}</span>}
+        {/* 맞힌 문제만 표시하고 틀린 문제는 따로 표시하지 않는다 */}
+        {q.grade === 'correct' && !q.feedback && <span className="pill pill-green">{ko.memory.solvedMark}</span>}
+        {q.feedback && <span className="pill pill-outline">{ko.memory.flagged}</span>}
+      </div>
       <details className="evidence">
         <summary>{ko.memory.showSolution}</summary>
         <ul className="solved-options">
@@ -94,7 +93,7 @@ function MemoryTechnical({ projectId }: { projectId?: string }) {
     setBusy(true); setError(null);
     try {
       const r = await apiPost<{ indexed: number; remaining: number; notices: string[] }>('/api/me/memory/sync', { projectId });
-      setNote([ko.memory.synced(r.indexed, r.remaining), ...r.notices].join(' · '));
+      setNote([ko.memory.synced(r.indexed, r.remaining), ...r.notices].join('\n'));
       status.reload();
     } catch (e) { setError(e as Error); } finally { setBusy(false); }
   };
@@ -104,12 +103,12 @@ function MemoryTechnical({ projectId }: { projectId?: string }) {
       <summary>{ko.memory.technical}</summary>
       {data && <>
         <p className="muted">{data.configuredBackend === 'mem0' ? ko.memory.mem0Intro : data.configuredBackend === 'supermemory' ? ko.memory.cloudIntro : ko.memory.localIntro}</p>
-        <p className="muted">{ko.memory[data.backend]} · {ko.memory.count(data.total)}{data.databaseProvider && <> · {ko.memory.database[data.databaseProvider]}</>}</p>
+        <p className="meta-line muted"><span>{ko.memory[data.backend]}</span><span>{ko.memory.count(data.total)}</span>{data.databaseProvider && <span>{ko.memory.database[data.databaseProvider]}</span>}</p>
         {data.notices.map((n) => <Notice key={n} kind="warn">{n}</Notice>)}
         {data.canSync ? <button className="btn btn-small" disabled={busy} onClick={() => void sync()}>{ko.memory.sync}</button> : <p className="muted">{ko.memory.noSync}</p>}
       </>}
       {(status.error || error) && <ErrorBox error={(error ?? status.error)!} />}
-      {note && <p role="status">{note}</p>}
+      {note && <p role="status" className="memory-sync-note">{note}</p>}
     </details>
   );
 }

@@ -76,13 +76,13 @@ export function RepoLinkPanel({ project, onChange }: { project: Project; onChang
           {repo.url
             ? <p><a href={repo.url} target="_blank" rel="noreferrer noopener" className="mono">{repo.url}</a></p>
             : <p className="mono">{repo.archiveName ?? 'zip'}</p>}
-          <p className="small muted">
-            {repo.ref && <span>{t.branch} <span className="mono">{repo.ref}</span> · </span>}
-            {repo.head && <span>{t.commit} <span className="mono">{repo.head.slice(0, 12)}</span> · </span>}
-            {repo.url ? t.info(repo.files, fmtDate(repo.fetchedAt)) : t.zipInfo(repo.files, fmtDate(repo.fetchedAt))}
-            {repo.skipped > 0 && <span> · {t.skipped(repo.skipped)}</span>}
-            {repo.tokenUsed && <span> · {t.tokenUsed}</span>}
-            {!repo.url && <span> · {t.zipUsed}</span>}
+          <p className="small muted meta-line">
+            {repo.ref && <span>{t.branch} <span className="mono">{repo.ref}</span></span>}
+            {repo.head && <span>{t.commit} <span className="mono">{repo.head.slice(0, 12)}</span></span>}
+            <span>{repo.url ? t.info(repo.files, fmtDate(repo.fetchedAt)) : t.zipInfo(repo.files, fmtDate(repo.fetchedAt))}</span>
+            {repo.skipped > 0 && <span>{t.skipped(repo.skipped)}</span>}
+            {repo.tokenUsed && <span>{t.tokenUsed}</span>}
+            {!repo.url && <span>{t.zipUsed}</span>}
           </p>
           <p className="small muted">{repo.url ? t.after : t.afterZip} {t.privacy}{repo.tokenUsed ? ` ${t.privateNote}` : ''}</p>
           {asking ? (

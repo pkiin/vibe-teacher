@@ -83,7 +83,7 @@ API 주소·포트는 `~/.vibe-teacher/config.json`의 `server.host`·`server.po
 
 ### 화면에서 저장한 OpenRouter 키
 
-Supabase 노트북 설치(`local`)에서는 로그인한 설치 소유자가 시작 화면이나 **소스 설정 → 설명을 작성할 AI**에서 OpenRouter 키를 저장할 수 있습니다. 키는 `<VIBE_TEACHER_HOME>/secrets/openrouter.json`(기본 `~/.vibe-teacher/secrets/openrouter.json`)에 본인만 읽는 권한(`0600`)으로 저장하고, 화면·API 응답에는 키의 출처만 보여 줍니다. Windows는 사용자 폴더 권한을 따릅니다.
+Supabase 노트북 설치(`local`)에서는 로그인한 설치 소유자가 시작 화면이나 위쪽 메뉴 **관리자**의 **소스 설정 → 설명을 작성할 AI**에서 OpenRouter 키를 저장할 수 있습니다. 키는 `<VIBE_TEACHER_HOME>/secrets/openrouter.json`(기본 `~/.vibe-teacher/secrets/openrouter.json`)에 본인만 읽는 권한(`0600`)으로 저장하고, 화면·API 응답에는 키의 출처만 보여 줍니다. Windows는 사용자 폴더 권한을 따릅니다.
 
 셸 환경변수나 `.env`의 `OPENROUTER_API_KEY`가 있으면 그 값이 우선하며, 화면에서는 바꿀 수 없다고 안내합니다. 저장·삭제는 서버를 다시 시작하지 않아도 다음 요청부터 적용됩니다. 공용 서버(`shared`·`ssh`)는 회원별 키를 운영자가 관리하므로 화면 저장을 받지 않습니다.
 
@@ -128,7 +128,7 @@ Supabase 노트북 설치(`local`)에서는 로그인한 설치 소유자가 시
 
 ## 설정 파일
 
-`~/.vibe-teacher/config.json` (`VIBE_TEACHER_HOME` 으로 위치 변경). UI 의 소스 설정 페이지에서 편집합니다.
+`~/.vibe-teacher/config.json` (`VIBE_TEACHER_HOME` 으로 위치 변경). UI 에서는 위쪽 메뉴 **관리자**의 소스 설정 페이지에서 편집합니다.
 
 ```json
 {

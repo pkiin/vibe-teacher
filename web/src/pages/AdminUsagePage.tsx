@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { ADMIN_USAGE_DAYS, usageDates, type AdminUsageDays, type AdminUsageReport, type MemberUsage } from '@vibe-teacher/shared';
 import { api } from '../api/client';
+import { Breadcrumb } from '../components/Layout';
 import { ErrorBox, fmtDate, Loading } from '../components/Notice';
 import { ActivityStrip, DailyColumns, FeatureBars, featureLabel, LevelLegend } from '../components/UsageCharts';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +10,7 @@ import { dailyActiveMembers, featureTotals, filterMembers, longDay, NO_MEMBER_FI
 
 const t = ko.adminUsage;
 const num = (n: number) => n.toLocaleString('ko-KR');
+const crumbs = <Breadcrumb items={[{ label: ko.nav.admin, to: '/admin' }, { label: t.nav }]} />;
 
 /** 날짜를 나눌 기준 시간대. 알 수 없으면 서버가 UTC 로 둔다 */
 function browserTimeZone(): string {
@@ -22,7 +24,7 @@ function browserTimeZone(): string {
 /** 관리자 메뉴 '사용 현황' (/admin/usage). 서버도 관리자 여부를 다시 검사한다 */
 export function AdminUsagePage() {
   const { me } = useAuth();
-  if (me?.mode !== 'supabase' || !me.isAdmin) return <p className="notice">{t.forbidden}</p>;
+  if (me?.mode !== 'supabase' || !me.isAdmin) return <div className="page">{crumbs}<p className="notice">{t.forbidden}</p></div>;
   return <UsageDashboard ssh={me.deployment === 'ssh'} />;
 }
 
@@ -54,12 +56,13 @@ function UsageDashboard({ ssh }: { ssh: boolean }) {
 
   return (
     <div className="page usage-page">
+      {crumbs}
       <h1>{t.title}</h1>
       <p className="muted">{t.subtitle}</p>
       <div className="usage-filters">
         <div className="usage-period" role="group" aria-label={t.period}>
           {ADMIN_USAGE_DAYS.map((d) => (
-            <button key={d} type="button" className={d === days ? 'btn btn-small btn-primary' : 'btn btn-small'} aria-pressed={d === days} onClick={() => setDays(d)}>{t.periodOption(d)}</button>
+            <button key={d} type="button" className={d === days ? 'tab active' : 'tab'} aria-pressed={d === days} onClick={() => setDays(d)}>{t.periodOption(d)}</button>
           ))}
         </div>
         <label className="usage-check"><input type="checkbox" checked={filter.hideAdmins} onChange={(e) => setFilter((cur) => ({ ...cur, hideAdmins: e.target.checked }))} />{t.filter.hideAdmins}</label>
@@ -67,10 +70,10 @@ function UsageDashboard({ ssh }: { ssh: boolean }) {
           <button type="button" className="btn btn-small" aria-expanded={picking} aria-controls="usage-member-picker" onClick={() => setPicking((v) => !v)}>{t.filter.pick(shown.members.length, report.members.length)}</button>
         )}
         {report && shown && shown.members.length !== report.members.length && <button type="button" className="link" onClick={() => setFilter(NO_MEMBER_FILTER)}>{t.filter.clear}</button>}
-        <button type="button" className="btn btn-small" disabled={loading} onClick={reload}>{loading ? ko.common.loading : t.refresh}</button>
-        {report && <span className="muted small">{t.range(report.from, report.to, report.timeZone)} · {t.generated(fmtDate(report.generatedAt))}</span>}
+        <button type="button" className="btn btn-small usage-refresh" disabled={loading} onClick={reload}>{loading ? ko.common.loading : t.refresh}</button>
       </div>
       {report && picking && <MemberPicker id="usage-member-picker" members={report.members} filter={filter} onChange={setFilter} />}
+      {report && <p className="usage-range meta-line muted small"><span>{t.range(report.from, report.to, report.timeZone)}</span><span>{t.generated(fmtDate(report.generatedAt))}</span></p>}
       {error && <ErrorBox error={error} onRetry={reload} />}
       {!report && loading && <Loading />}
       {report && shown && <div className={loading ? 'usage-body is-stale' : 'usage-body'} aria-busy={loading}><UsageReportView report={shown} total={report.members.length} ssh={ssh} onExclude={exclude} /></div>}
@@ -104,7 +107,7 @@ export function MemberPicker({ id, members, filter, onChange }: { id?: string; m
     onChange({ ...filter, excluded: [...next] });
   };
   return (
-    <section id={id} className="usage-picker card" aria-label={t.filter.panelTitle}>
+    <section id={id} className="usage-picker" aria-label={t.filter.panelTitle}>
       <div className="usage-picker-head">
         <strong>{t.filter.panelTitle}</strong>
         <button type="button" className="btn btn-small" onClick={() => setAll(true)}>{t.filter.all}</button>
@@ -121,7 +124,7 @@ export function MemberPicker({ id, members, filter, onChange }: { id?: string; m
               <label>
                 <input type="checkbox" checked={!byAdminRule && !excluded.has(m.userId)} disabled={byAdminRule} onChange={(e) => toggle(m.userId, e.target.checked)} />
                 <span>{m.email || m.userId}</span>
-                {m.isAdmin && (byAdminRule ? <span className="muted small">{t.filter.adminHidden}</span> : <span className="pill pill-blue">{ko.login.admin}</span>)}
+                {m.isAdmin && <span className="pill pill-gray">{byAdminRule ? t.filter.adminHidden : ko.login.admin}</span>}
               </label>
             </li>
           );
@@ -160,7 +163,7 @@ export function UsageReportView({ report, ssh = false, total, onExclude }: { rep
         <Tile label={t.tiles.quizzes} value={num(totals.quizzes)} unit={t.tiles.items} />
         <Tile label={t.tiles.cost} value={usd(totals.costUsd)} note={t.tiles.costNote} />
       </div>
-      <div className="usage-charts">
+      <div className="usage-charts card">
         <DailyColumns dates={dates} values={active} />
         <FeatureBars rows={features} />
       </div>
@@ -200,13 +203,13 @@ function MemberTable({ report, dates, ssh, picked, onExclude }: { report: AdminU
   );
   const [memberCol, daysCol, ...rest] = COLUMNS;
   return (
-    <section className="usage-members">
+    <section className="usage-members card">
       <h2>{t.table.title}</h2>
       <p className="muted small">{t.table.note}</p>
       <LevelLegend />
       {!members.length && <p className="muted">{picked ? t.filter.emptySelection : t.table.empty}</p>}
-      <div className="usage-table-wrap">
-        <table className="usage-table">
+      <div className="table-scroll">
+        <table className="table usage-table">
           <thead>
             <tr>
               {memberCol && head(memberCol)}
@@ -221,14 +224,14 @@ function MemberTable({ report, dates, ssh, picked, onExclude }: { report: AdminU
               const shown = open.has(m.userId);
               return (
                 <Fragment key={m.userId}>
-                  <tr>
+                  <tr className={shown ? 'is-open' : undefined}>
                     <th scope="row" className="usage-member">
                       <span className="usage-email">{m.email || m.userId}</span>
-                      {m.isAdmin && <span className="pill pill-blue">{ko.login.admin}</span>}
-                      {!m.approved && !ssh && <span className="pill pill-gray">{t.table.pending}</span>}
+                      {m.isAdmin && <span className="pill pill-gray">{ko.login.admin}</span>}
+                      {!m.approved && !ssh && <span className="pill pill-yellow">{t.table.pending}</span>}
                     </th>
                     <td className="num">{t.table.days(m.activeDays)}</td>
-                    <td><ActivityStrip dates={dates} daily={m.daily} label={t.table.stripLabel(report.days, m.activeDays)} /></td>
+                    <td>{m.activeDays > 0 ? <ActivityStrip dates={dates} daily={m.daily} label={t.table.stripLabel(report.days, m.activeDays)} /> : <span className="muted small">{t.legend.none}</span>}</td>
                     <td className="num">{num(runTotal(m))}</td>
                     <td className="num">{num(m.questions)}</td>
                     <td className="num">{num(m.quizzes)}</td>
@@ -236,7 +239,7 @@ function MemberTable({ report, dates, ssh, picked, onExclude }: { report: AdminU
                     <td className="num">{usd(m.costUsd)}</td>
                     <td>{m.lastActiveAt ? <span title={fmtDate(m.lastActiveAt)}>{shortDate(m.lastActiveAt, report.to.slice(0, 4))}</span> : <span className="muted">{t.table.never}</span>}</td>
                     <td>
-                      <button type="button" className="btn btn-small" aria-expanded={shown} aria-controls={`usage-detail-${m.userId}`} aria-label={t.table.moreFor(m.email || m.userId)} onClick={() => toggle(m.userId)}>{shown ? t.table.less : t.table.more}</button>
+                      <button type="button" className="link" aria-expanded={shown} aria-controls={`usage-detail-${m.userId}`} aria-label={t.table.moreFor(m.email || m.userId)} onClick={() => toggle(m.userId)}>{shown ? t.table.less : t.table.more}</button>
                     </td>
                   </tr>
                   {shown && <tr className="usage-detail-row" id={`usage-detail-${m.userId}`}><td colSpan={COLUMNS.length + 2}><MemberDetail member={m} dates={dates} {...(onExclude ? { onExclude: () => { toggle(m.userId); onExclude(m.userId); } } : {})} /></td></tr>}
@@ -266,7 +269,7 @@ export function MemberDetail({ member: m, dates, onExclude }: { member: MemberUs
   return (
     <dl className="usage-detail">
       <dt>{d.features}</dt>
-      <dd>{runs.length ? runs.map(([feature, n]) => <span key={feature} className="chip">{featureLabel(feature)} {num(n)}</span>) : <span className="muted">{d.noRuns}</span>}</dd>
+      <dd className="meta-line">{runs.length ? runs.map(([feature, n]) => <span key={feature}>{featureLabel(feature)} {num(n)}</span>) : <span className="muted">{d.noRuns}</span>}</dd>
       <dt>{d.ai}</dt>
       <dd>{d.aiLine(m.aiCalls, tokens, m.failedRuns)}</dd>
       <dt>{d.scope}</dt>
@@ -274,7 +277,7 @@ export function MemberDetail({ member: m, dates, onExclude }: { member: MemberUs
       <dt>{d.saved}</dt>
       <dd>{d.savedLine(m.saved.sessions, m.saved.repoWikis, m.saved.concepts)}</dd>
       <dt>{d.account}</dt>
-      <dd>{[m.joinedAt && d.joined(fmtDate(m.joinedAt)), m.lastSignInAt && d.signIn(fmtDate(m.lastSignInAt))].filter(Boolean).join(' · ') || '-'}</dd>
+      <dd className="meta-line">{m.joinedAt && <span>{d.joined(fmtDate(m.joinedAt))}</span>}{m.lastSignInAt && <span>{d.signIn(fmtDate(m.lastSignInAt))}</span>}{!m.joinedAt && !m.lastSignInAt && '-'}</dd>
       <dt>{d.dates}</dt>
       <dd>{activeDates.length ? activeDates.join(', ') : <span className="muted">{d.noDates}</span>}</dd>
       {onExclude && <><dt>{t.filter.detailLabel}</dt><dd><button type="button" className="btn btn-small" onClick={onExclude}>{t.filter.excludeOne}</button></dd></>}

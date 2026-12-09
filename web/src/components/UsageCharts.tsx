@@ -35,7 +35,7 @@ export function DailyColumns({ dates, values }: { dates: string[]; values: numbe
     setAt((cur) => Math.min(n - 1, Math.max(0, (cur ?? (step > 0 ? -1 : n)) + step)));
   };
   return (
-    <figure className="viz-card">
+    <figure className="viz-figure">
       <figcaption className="viz-title">{t.daily.title} <span className="viz-unit">{t.daily.unit}</span></figcaption>
       <p className="muted small">{t.daily.note}</p>
       {max === 0 && <p className="muted">{t.daily.empty}</p>}
@@ -66,10 +66,12 @@ export function DailyColumns({ dates, values }: { dates: string[]; values: numbe
       </div>
       <details className="viz-table">
         <summary>{t.daily.table}</summary>
-        <table className="table">
-          <thead><tr><th scope="col">{t.daily.date}</th><th scope="col" className="num">{t.daily.members}</th></tr></thead>
-          <tbody>{dates.map((date, i) => <tr key={date}><td>{longDay(date)}</td><td className="num">{values[i] ?? 0}</td></tr>)}</tbody>
-        </table>
+        <div className="viz-table-scroll">
+          <table className="table">
+            <thead><tr><th scope="col">{t.daily.date}</th><th scope="col" className="num">{t.daily.members}</th></tr></thead>
+            <tbody>{dates.map((date, i) => <tr key={date}><td>{longDay(date)}</td><td className="num">{values[i] ?? 0}</td></tr>)}</tbody>
+          </table>
+        </div>
       </details>
     </figure>
   );
@@ -79,7 +81,7 @@ export function DailyColumns({ dates, values }: { dates: string[]; values: numbe
 export function FeatureBars({ rows }: { rows: FeatureTotal[] }) {
   const max = Math.max(1, ...rows.map((r) => r.runs));
   return (
-    <figure className="viz-card">
+    <figure className="viz-figure">
       <figcaption className="viz-title">{t.features.title}</figcaption>
       <p className="muted small">{t.features.note}</p>
       {!rows.length && <p className="muted">{t.features.empty}</p>}

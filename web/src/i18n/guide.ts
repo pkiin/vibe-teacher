@@ -87,8 +87,7 @@ export const guideSections: GuideSection[] = [
           { name: ko.nav.guide, what: '지금 보고 있는 이 안내예요. 로그인한 계정에서 보이는 메뉴와 버튼만 모았어요.', tip: '버튼이 무슨 일을 하는지 헷갈리면 위의 찾기 칸에 버튼 이름을 넣어 보세요.' },
           { name: ko.nav.accounts, what: 'AI 코딩 도구로 작업했던 폴더(프로젝트) 목록이에요. 여기서 프로젝트 › 세션 순서로 들어가 대화 기록과 분석 문서를 봐요.', tip: '내가 한 작업을 다시 보고 싶을 때 가장 먼저 여는 곳이에요.' },
           { name: ko.knowledge.nav, what: '모든 대화 분석에서 나온 개념과 내가 푼 문제·질문을 모은 나만의 지식 위키예요.', tip: '복습하거나, 아직 안 풀어 본 개념을 문제로 확인하고 싶을 때 여세요.' },
-          { name: ko.nav.upload, what: '내 컴퓨터에 있는 AI 코딩 도구의 대화 기록 파일을 이 서버에 올려요. 올린 기록은 나에게만 보이고, 서버에 있는 기록과 같은 화면으로 볼 수 있어요.', tip: '이 서버에서 작업한 적이 없거나 다른 컴퓨터에서 한 작업을 보고 싶을 때 쓰세요. 아래 “기록 올리기” 절에 자세히 있어요.', show: 'upload' },
-          { name: ko.nav.sources, what: '이 앱이 대화 기록을 읽어 올 위치와 설명을 쓸 AI를 정해요.', tip: '대부분 기본값 그대로 쓰면 돼요. 기록이 보이지 않거나 OpenRouter 키를 바꿀 때만 열어 보세요.', show: 'installation' },
+          { name: ko.nav.sources, what: `위쪽 메뉴 ‘${ko.nav.admin}’에서 열어요. 이 앱이 대화 기록을 읽어 올 위치와 설명을 쓸 AI를 정해요.`, tip: '대부분 기본값 그대로 쓰면 돼요. 기록이 보이지 않거나 OpenRouter 키를 바꿀 때만 열어 보세요.', show: 'installation' },
           { name: `${ko.nav.accountSelect} 선택 칸`, what: '볼 수 있는 계정 중 하나를 고르면 그 계정의 프로젝트 목록으로 바로 이동해요.', show: 'accountSelect' },
           { name: '톱니바퀴 (설정)', what: '화면 색상, 글씨 크기, 정보 밀도, 설명 난이도를 바꾸는 창을 열어요.', tip: '글씨가 작거나 설명이 너무 어렵거나 쉬우면 여기서 바꾸세요. 아래 “설정” 절에 자세히 있어요.' },
           { name: ko.login.logout, what: '이 브라우저에서 로그아웃해요. 내 학습 기록은 계정에 남아 있어 다시 로그인하면 이어서 볼 수 있어요.', show: 'signedIn' },
@@ -107,7 +106,7 @@ export const guideSections: GuideSection[] = [
       {
         title: '내 단계 알려 주기',
         items: [
-          { name: '준비 단계 카드 (01~04)', what: `“${stages.idea.title}”, “${stages.direction.title}”, “${stages.features.title}”, “${stages.repository.title}” 중 지금 내 상황과 가장 가까운 것을 하나 골라요.`, tip: '딱 맞지 않아도 괜찮아요. 가장 가까운 걸 고르고 나중에 바꾸면 돼요.' },
+          { name: ko.start.stageLabel, what: `한 줄로 이어진 네 지점 “${stages.idea.title}”, “${stages.direction.title}”, “${stages.features.title}”, “${stages.repository.title}” 중 지금 내 상황과 가장 가까운 것을 하나 골라요. 고른 지점까지 줄이 채워져요.`, tip: '딱 맞지 않아도 괜찮아요. 가장 가까운 걸 고르고 나중에 바꾸면 돼요.' },
           { name: ko.start.goal, what: '무엇을 만들고 싶은지, 어떤 불편을 해결하고 싶은지 자유롭게 적어요. 첫 요청에 함께 들어가요.', tip: '“매주 수업 자료 찾는 시간을 줄이고 싶어요”처럼 한 문장이면 충분해요. 비워 둬도 돼요.' },
           { name: ko.start.features, what: `“${stages.features.title}”나 “${stages.repository.title}”를 고르면 나와요. 생각해 둔 기능을 적어요.` },
           { name: ko.start.repository, what: `“${stages.repository.title}”를 고르면 나와요. 안내에 참고만 하고, 주소를 넣어도 저장소를 내려받거나 실행하지 않아요.` },
@@ -128,7 +127,7 @@ export const guideSections: GuideSection[] = [
         title: '이럴 때만 보여요',
         items: [
           { name: ko.start.checkApproval, what: '“AI 사용 승인 대기 중”이라고 보이면 아직 AI 설명을 쓸 수 없는 상태예요. 승인이 났는지 다시 확인해요.', tip: '승인 전에도 시작 안내를 저장하고 대화 기록과 작업 기록은 볼 수 있어요.', show: 'pending' },
-          { name: ko.openRouterKey.save, what: `내 노트북에서 실행 중이고 AI 키가 아직 없을 때 “${ko.openRouterKey.startTitle}” 칸이 보여요. 관리자가 준 키가 있으면 그 키를, 받지 못했다면 본인이 발급한 키를 붙여 넣고 저장해요.`, tip: `저장한 키는 화면에 다시 보여 주지 않아요. 바꾸거나 지우려면 ${ko.nav.sources}의 “${ko.sources.llmTitle}”에서 하세요.`, show: 'ownKey' },
+          { name: ko.openRouterKey.save, what: `내 노트북에서 실행 중이고 AI 키가 아직 없을 때 “${ko.openRouterKey.startTitle}” 칸이 보여요. 관리자가 준 키가 있으면 그 키를, 받지 못했다면 본인이 발급한 키를 붙여 넣고 저장해요.`, tip: `저장한 키는 화면에 다시 보여 주지 않아요. 바꾸거나 지우려면 위쪽 메뉴 ‘${ko.nav.admin}’에서 ${ko.nav.sources}을 열어 “${ko.sources.llmTitle}”에서 하세요.`, show: 'ownKey' },
         ],
       },
     ],
@@ -141,6 +140,7 @@ export const guideSections: GuideSection[] = [
     parts: [
       {
         items: [
+          { name: ko.nav.upload, what: '화면 제목 오른쪽에 있는 버튼이에요. 내 컴퓨터에 있는 AI 코딩 도구의 대화 기록 파일을 이 서버에 올리는 화면을 열어요. 올린 기록은 나에게만 보이고, 서버에 있는 기록과 같은 화면으로 볼 수 있어요.', tip: '이 서버에서 작업한 적이 없거나 다른 컴퓨터에서 한 작업을 보고 싶을 때 쓰세요. 아래 “기록 올리기” 절에 자세히 있어요.', show: 'upload' },
           { name: '계정 카드', what: '볼 수 있는 계정마다 카드가 하나씩 있어요. 누르면 그 계정의 프로젝트 목록이 열려요. “권한 없음” 계정은 열 수 없어요.', show: 'accountCards' },
           { name: '프로젝트 목록', what: '프로젝트 이름, 폴더 경로, 사용한 도구, 세션 수, 마지막 활동 시각을 보여 줘요. 이름을 누르면 프로젝트 화면이 열려요.', tip: '최근에 작업한 프로젝트를 찾을 땐 ‘마지막 활동’을 보세요.' },
           { name: ko.projects.folderMissing, what: '기록은 남아 있지만 그 폴더가 지금은 없을 때 붙어요. 대화 기록은 그대로 볼 수 있어요.' },
@@ -152,7 +152,7 @@ export const guideSections: GuideSection[] = [
   {
     id: 'upload',
     title: ko.upload.title,
-    where: `위쪽 메뉴 ‘${ko.nav.upload}’`,
+    where: `‘${ko.nav.accounts}’ 화면 제목 옆의 ‘${ko.nav.upload}’ 버튼`,
     intro: '내 컴퓨터에 있는 대화 기록 파일을 올리고, 프로젝트에 저장소 주소를 연결하면 서버에 기록과 코드가 없어도 세션 분석과 레포 위키를 쓸 수 있어요. 올린 기록은 올린 본인에게만 보여요.',
     parts: [
       {
@@ -341,7 +341,7 @@ export const guideSections: GuideSection[] = [
       {
         title: '문서를 읽는 순서',
         items: [
-          { name: `${ko.reading.path} (1~4)`, what: `문서 맨 위의 번호 목차예요. ${[ko.reading.summary, ko.reading.wiki, ko.reading.concepts, ko.reading.knowledge].join(' → ')} 순서이고, 누르면 그 절로 이동해요.` },
+          { name: `${ko.reading.path} (1~4)`, what: `문서 맨 위의 번호 목차예요. ${[ko.reading.summary, ko.reading.wiki, ko.reading.concepts, ko.reading.knowledge].join(' → ')} 순서예요. 한 번에 한 부분만 보여 주고, 번호를 누르거나 맨 아래 ‘다음’ 버튼으로 넘어가요. 작업 설명은 첫 항목만 펼쳐 두고 나머지는 제목을 눌러 펼쳐요. 근거와 확인해 볼 것은 항목 아래 ‘근거 … 보기’를 눌러 봐요.` },
           { name: ko.understand.summary, what: `요청한 작업과 결과를 짧게 요약하고, 목표 달성 정도(${Object.values(ko.enrich.outcome).join('·')}), ${ko.enrich.features}, ${ko.enrich.nextSteps}을 보여 줘요.`, tip: `‘${ko.enrich.nextSteps}’은 다음 대화의 첫 요청으로 쓰기 좋아요.` },
           { name: ko.understand.wiki, what: `이번 작업에서 바뀐 것과 그 이유를 설명 카드로 정리해요. ‘${ko.wiki.alerts}’, ‘${ko.wiki.items}’, ‘${ko.wiki.deferred}’ 순서로 이어져요.` },
           { name: ko.wiki.alerts, what: '위험하거나 꼭 확인해야 할 항목이에요. 내 이해 수준과 관계없이 모든 사람에게 똑같이 보여요.', tip: '이 부분은 건너뛰지 말고 꼭 읽어 보세요.' },
@@ -513,7 +513,7 @@ export const guideFaq: GuideFaq[] = [
   { q: '“AI 사용 승인 대기 중”이라고 나와요.', a: `AI 사용이 승인되어야 AI 설명을 쓸 수 있어요. 그동안에도 대화 기록과 작업 기록은 볼 수 있어요. 승인 소식을 들었다면 ${ko.start.nav} 화면의 ‘${ko.start.checkApproval}’을 누르세요.`, show: 'pending' },
   { q: '분석이나 위키 작성이 실패했어요.', a: `실패 이유가 화면에 함께 나와요. 잠시 뒤 ‘${ko.aiUnified.rerun}’나 ‘${ko.repo.rewrite}’를 눌러 보세요. AI를 쓸 수 없는 상태라면 그 이유를 알려 주고, 정해진 설명으로 대신 채우지 않아요.` },
   { q: `‘${ko.nav.accounts}’에 아무것도 보이지 않아요.`, a: `${Object.values(ko.provider).join(', ')} 같은 AI 코딩 도구로 이 기기(또는 접속한 서버 계정)에서 작업한 기록이 있어야 보여요. AI 코딩 도구로 작업을 한 번 한 뒤 다시 열어 보세요.` },
-  { q: '이 서버에서 작업한 적이 없어요. 다른 컴퓨터의 기록도 볼 수 있나요?', a: `네. ‘${ko.nav.upload}’에서 내 컴퓨터의 대화 기록 파일을 올리면 돼요. 올린 기록으로 프로젝트가 만들어지면 프로젝트 화면에서 저장소 주소를 연결하거나 코드 zip 파일을 올려 레포 위키까지 만들 수 있어요(비공개 저장소는 액세스 토큰을 함께 넣어요). 올린 파일은 나에게만 보이고 언제든 지울 수 있어요.`, show: 'upload' },
+  { q: '이 서버에서 작업한 적이 없어요. 다른 컴퓨터의 기록도 볼 수 있나요?', a: `네. ‘${ko.nav.accounts}’ 화면의 ‘${ko.nav.upload}’ 버튼으로 내 컴퓨터의 대화 기록 파일을 올리면 돼요. 올린 기록으로 프로젝트가 만들어지면 프로젝트 화면에서 저장소 주소를 연결하거나 코드 zip 파일을 올려 레포 위키까지 만들 수 있어요(비공개 저장소는 액세스 토큰을 함께 넣어요). 올린 파일은 나에게만 보이고 언제든 지울 수 있어요.`, show: 'upload' },
   { q: '내가 만든 앱의 사용 설명서도 만들 수 있나요?', a: `네. 레포 위키를 만든 뒤 ‘${ko.repo.views.usage}’ 탭에서 ‘${ko.usage.analyze}’를 누르면, 이 사용 방법과 같은 모양으로 화면별 버튼이 하는 일과 쓰면 좋은 때를 정리해 줘요. 운영자·관리자 기능은 넣지 않고, 항목마다 어느 코드를 보고 썼는지 근거를 함께 보여 줘요.` },
   { q: '내 학습 기록은 누가 볼 수 있나요?', a: '내 지식, 내가 한 질문, 풀어 본 문제는 다른 회원에게 보이지 않아요. 같은 계정으로 로그인하면 다른 기기에서도 이어서 볼 수 있어요.', show: 'member' },
 ];

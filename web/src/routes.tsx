@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { AccountsPage } from './pages/AccountsPage';
+import { AdminPage } from './pages/AdminPage';
 import { AdminUsagePage } from './pages/AdminUsagePage';
 import { FeaturePage } from './pages/FeaturePage';
 import { GuidePage } from './pages/GuidePage';
@@ -18,6 +19,7 @@ export function AppRoutes() {
       <Route path="/" element={<StartPage />} />
       <Route path="/accounts" element={<AccountsPage />} />
       <Route path="/members" element={<MembersPage />} />
+      <Route path="/admin" element={<AdminPage />} />
       <Route path="/admin/usage" element={<AdminUsagePage />} />
       <Route path="/accounts/:accountId" element={<ProjectsPage />} />
       <Route path="/sources" element={<SourcesPage />} />

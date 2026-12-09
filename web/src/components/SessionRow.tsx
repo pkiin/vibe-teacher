@@ -13,9 +13,10 @@ export function SessionRow({ s, onDelete, deleteColumn = false }: { s: SessionSu
         </Link>
         {s.isLive && <span className="pill pill-red">{ko.common.live}</span>}
         {s.uploaded && <span className="pill pill-blue">{ko.upload.pill}</span>}
-        <div className="muted small">
-          <span className="pill pill-outline">{ko.provider[s.provider] ?? s.provider}</span> <span className="mono">{s.sessionId.slice(0, 8)}</span>
-          {s.gitBranch && <span className="mono"> · {s.gitBranch}</span>}
+        <div className="muted small meta-line">
+          <span className="pill pill-outline">{ko.provider[s.provider] ?? s.provider}</span>
+          <span className="mono">{s.sessionId.slice(0, 8)}</span>
+          {s.gitBranch && <span className="mono">{s.gitBranch}</span>}
         </div>
       </td>
       <td className="nowrap">{fmtDate(s.startedAt)}</td>

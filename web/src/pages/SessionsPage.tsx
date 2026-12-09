@@ -42,7 +42,7 @@ function ProjectSessions({ projectId }: { projectId: string }) {
     <div className="page">
       <Breadcrumb
         items={[
-          { label: ko.accounts.title, to: '/' },
+          { label: ko.accounts.title, to: '/accounts' },
           { label: account.data?.username ?? '…', to: project.data ? `/accounts/${project.data.accountId}` : undefined },
           { label: project.data?.name ?? '…' },
         ]}
@@ -77,7 +77,7 @@ function ProjectSessions({ projectId }: { projectId: string }) {
           {sessions.data && sessions.data.length === 0 && <Notice kind="warn">{ko.sessions.empty}</Notice>}
           {deleteError && <p role="alert" className="notice notice-error">{deleteError}</p>}
           {sessions.data && sessions.data.length > 0 && (
-            <table className="table">
+            <div className="table-scroll"><table className="table">
               <thead>
                 <tr>
                   <th>{ko.sessions.title}</th>
@@ -94,7 +94,7 @@ function ProjectSessions({ projectId }: { projectId: string }) {
                   <SessionRow key={s.key} s={s} deleteColumn={!!mine} {...(mine && s.uploaded ? { onDelete: () => void removeSession(s) } : {})} />
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
       )}

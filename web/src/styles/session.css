@@ -1,0 +1,208 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(97.6% 0.006 265) · accent: oklch(48.6% 0.170 266) · display: system sans (--sans) · body: system sans (--sans)
+ * nav: kept, the app's top bar · signature: the readiness track; here its square nodes mark the reading order of the analysis and each request in a session · states: loading, empty, error, full
+ * axes: light/grotesk-sans/cool · posture: Restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the analysis is a long document on purpose; items are ruled rows of prose, only alerts carry colour, and the agent's own words sit on a tinted well apart from the recorded work */
+/* 세션 화면: 세션 머리 정보, 내가 쓴 메시지, 만들어진 것(요청별 에이전트 보고와 실제 작업 기록·파일 트리),
+   세션 (대화 기록) 분석 문서(작업 요약 → 작업 설명 → 개념 → 내 지식)와 도움 패널의 2단 배치.
+   도움 패널 안쪽(.help-*), 퀴즈(.quiz*), 내 지식 카드(.knowledge-*)는 learn.css 가 맡는다.
+   값은 app.css 의 토큰만 쓴다. 상자 없이 줄과 여백으로 나눈다. */
+
+/* ── 세션 머리: 도구·시간·숫자를 한 줄에, 그 아래 파일 위치와 이어지는 문서 ── */
+.session-meta { margin-block: var(--space-2xs); }
+.session-file { overflow-wrap: anywhere; }
+.session-links { margin-top: var(--space-2xs); }
+
+/* ── 내가 쓴 메시지: 번호 · 시각 · 본문의 줄 목록. 본문은 쓴 그대로 ── */
+.messages { margin: var(--space-sm) 0 0; padding: 0; list-style: none; border-bottom: var(--rule-hair) solid var(--border); }
+.message { display: grid; grid-template-columns: 3ch minmax(0, 1fr); column-gap: var(--space-sm); padding-block: var(--row-pad); border-top: var(--rule-hair) solid var(--border); transition: background-color var(--dur-short) var(--ease-out); }
+.message > * { grid-column: 2; min-width: 0; }
+.message.flash { background: var(--yellow-soft); }
+.message > .msg-no { grid-column: 1; grid-row: 1 / span 3; }
+.msg-no { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.message-head { margin-bottom: var(--space-3xs); }
+.message-body { max-width: var(--measure); white-space: pre-wrap; overflow-wrap: anywhere; line-height: var(--read-line-height); }
+.message.slash-command .message-body { font-family: var(--mono); font-size: var(--code-font-size); }
+.message .chips { margin-top: var(--space-2xs); }
+
+/* ── 만들어진 것: 요청별 에이전트 보고. 요청 순서를 눈금 네모로 ── */
+.turn-reports > p { max-width: var(--measure); }
+.turn-report { position: relative; margin: 0; padding-left: var(--space-lg); }
+.turn-report::before { content: ""; position: absolute; left: calc((var(--path-node) - var(--rule-track)) / 2); top: 0; bottom: 0; width: var(--rule-track); background: var(--border); }
+.turn-report:first-of-type::before { top: var(--space-md); }
+.turn-report:last-of-type::before { bottom: auto; height: var(--space-md); }
+.turn-report > summary { position: relative; padding-block: var(--space-xs); }
+.turn-report > summary::before { content: ""; position: absolute; left: calc(-1 * var(--space-lg)); top: calc(var(--space-xs) + (1lh - var(--path-node)) / 2); width: var(--path-node); height: var(--path-node); border: var(--rule-hair) solid var(--control-border); border-radius: var(--radius-node); background: var(--bg); }
+.turn-report[open] > summary::before { border-color: var(--accent); background: var(--accent); }
+.turn-report-heading { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); }
+.turn-report-heading .pill { margin-left: 0; }
+.report-request-preview { display: block; max-width: var(--measure); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.turn-report[open] > summary .report-request-preview { display: none; }
+.turn-report-body { padding-bottom: var(--space-lg); }
+.report-request { max-width: var(--measure); }
+.report-request h3, .agent-report > h3 { margin: 0; font-size: 1rem; }
+.report-request .row-between { align-items: baseline; }
+.report-request-text { margin-top: var(--space-2xs); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* 에이전트가 쓴 보고 원문은 가져온 글이므로 옅은 바탕 위에 */
+.agent-report { margin-top: var(--space-md); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-well); background: var(--surface); line-height: var(--read-line-height); overflow-wrap: anywhere; }
+.agent-report .markdown p { white-space: pre-line; }
+.agent-report pre { overflow-x: auto; }
+.report-plain, .report-records { margin-top: var(--space-xs); }
+.report-plain pre { max-height: 24rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--mono); font-size: var(--code-font-size); }
+.report-records ul { margin: var(--space-2xs) 0 0; padding-left: var(--space-md); }
+.report-records li { overflow-wrap: anywhere; }
+
+/* ── 만들어진 것: 실제 작업 기록. 보고와 나누려고 굵은 줄로 시작한다 ── */
+.built-records { margin-top: var(--space-xl); padding-top: var(--space-md); border-top: var(--rule-track) solid var(--text); }
+.built-records > summary { font-size: var(--text-xl); line-height: 1.3; }
+.built-records > p { max-width: var(--measure); }
+.built-records > .section { margin-top: var(--space-lg); }
+.built-records h3 { margin: 0 0 var(--space-xs); font-size: 1rem; }
+.cmd-list, .commit-list { margin: 0; padding: 0; list-style: none; border-bottom: var(--rule-hair) solid var(--border); }
+.cmd-list li, .commit-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); padding-block: var(--space-xs); border-top: var(--rule-hair) solid var(--border); }
+.cmd-list code, .commit-list code { overflow-wrap: anywhere; }
+.cmd-list .pill, .commit-list .pill { margin-left: 0; }
+.cmd-group { margin-block: var(--space-xs); }
+.cmd-group-head { display: inline-flex; align-items: baseline; gap: var(--space-2xs); min-height: var(--small-control-height); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.cmd-group-head:hover { color: var(--accent); }
+.cmd-group-head:active { color: var(--accent-hover); }
+.cmd-group-head:disabled { color: var(--muted); cursor: not-allowed; }
+.cmd-group-head:focus-visible, .turn-report > summary:focus-visible, .reading-path a:focus-visible { border-radius: var(--radius-control); }
+
+/* ── 파일 트리: mono, 폴더마다 들여쓴 줄 ── */
+.tree { margin: 0; padding: 0 0 0 var(--space-md); list-style: none; }
+.tree-root { padding-left: 0; }
+.tree .tree { margin-left: var(--space-2xs); padding-left: var(--space-sm); border-left: var(--rule-hair) solid var(--border); }
+.tree-dir > details > summary { padding-block: var(--space-3xs); }
+.tree-dir-name { font-weight: 600; overflow-wrap: anywhere; }
+.tree-file { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs) var(--space-sm); padding-block: var(--space-3xs); }
+.tree-file > .mono { overflow-wrap: anywhere; }
+.tree-file .pill { margin-left: 0; }
+.tree-counts { display: inline-flex; flex-wrap: wrap; gap: 0 var(--space-sm); margin-left: var(--space-xs); }
+.tree-outside { margin-top: var(--space-xs); }
+
+/* ── 분석 문서와 도움 패널의 2단 배치 ── */
+.content:has(.understand) { max-width: calc(var(--content-wide) + 2 * var(--space-lg)); }
+.understand { display: grid; grid-template-columns: minmax(0, 1fr) var(--help-width); gap: var(--space-xl); align-items: start; }
+.understand-main { min-width: 0; }
+.understand-main > h2 { margin-top: var(--space-2xl); }
+.understand-main :is(section[id], h2[id], article[id]) { scroll-margin-top: calc(var(--topbar-height) + var(--space-lg)); }
+.section-title { margin: 0 0 var(--space-xs); }
+
+/* 읽는 순서: 절 이름 앞의 눈금 네모와 이어진 줄 */
+.reading-path { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); margin: 0 0 var(--space-lg); padding: 0; }
+.reading-path a { position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); padding-block: var(--space-2xs); color: var(--muted); }
+.reading-path a:hover { color: var(--accent); text-decoration: none; }
+.reading-path span { display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--path-node) * 1.5); height: calc(var(--path-node) * 1.5); border: var(--rule-hair) solid var(--control-border); border-radius: var(--radius-node); color: var(--text); font-size: var(--font-small); font-variant-numeric: tabular-nums; }
+.reading-path a:hover span { border-color: var(--accent); color: var(--accent); }
+.reading-path a + a::before { content: ""; position: absolute; right: calc(100% + var(--space-2xs)); top: 50%; width: var(--space-md); height: var(--rule-hair); background: var(--border); }
+
+/* 지금 보는 부분: 시작 화면 눈금처럼 네모를 채우고, 지나온 부분은 테두리만 accent */
+.reading-path a[aria-current="step"] { color: var(--text); font-weight: 600; }
+.reading-path a[aria-current="step"] span { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.reading-path a.is-passed span { border-color: var(--accent); color: var(--accent); }
+.reading-next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-xl); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--border); }
+.reading-next .btn-primary { margin-left: auto; }
+.wiki-details { margin-top: var(--space-md); }
+/* 작업 설명 항목은 제목 줄을 눌러 펼친다 */
+.wiki-item-fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); cursor: pointer; list-style: none; }
+.wiki-item-fold > summary::-webkit-details-marker { display: none; }
+.wiki-item-fold > summary::before { content: "▸"; color: var(--muted); }
+.wiki-item-fold[open] > summary::before { content: "▾"; }
+.wiki-item-fold > summary h3 { margin: 0; font-size: var(--text-lg); }
+.wiki-item-fold > summary:hover h3 { color: var(--accent); }
+.wiki-item-fold > summary:focus-visible { border-radius: var(--radius-control); }
+.wiki-details > summary { color: var(--accent); font-size: var(--font-small); }
+.wiki-details[open] > summary { margin-bottom: var(--space-2xs); }
+
+/* 분석 시작 구역 */
+.wiki-ai { margin-top: 0; padding-top: var(--space-md); }
+.wiki-ai > .concept-head { align-items: center; }
+.wiki-ai p { margin: var(--space-2xs) 0; max-width: var(--measure); }
+.wiki-ai-result { display: grid; gap: var(--space-2xs); margin-top: var(--space-xs); }
+.wiki-ai-result ul { margin: var(--space-2xs) 0; padding-left: var(--space-md); }
+
+/* ── 작업 요약 ── */
+.enrich-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-xs); margin: 0 0 var(--space-xs); font-size: var(--text-lg); }
+.enrich-title .pill { margin-left: 0; }
+.enrich-result ul { max-width: var(--measure); margin: var(--space-2xs) 0; padding-left: var(--space-lg); }
+.enrich-result h4 { margin-bottom: var(--space-3xs); }
+.features li { margin-block: var(--space-2xs); }
+
+/* ── 작업 설명: 머리 정보 ── */
+.wiki-head { margin-top: var(--space-sm); padding-top: 0; border-top: 0; }
+.wiki-head p { margin: var(--space-2xs) 0; max-width: var(--measure); }
+
+/* ── 주의 알림: 상태 색은 왼쪽 굵은 줄 하나로만 ── */
+.wiki-alert { margin-block: var(--space-md); padding: var(--space-2xs) 0 var(--space-2xs) var(--space-md); border-left: var(--space-2xs) solid var(--border); }
+.wiki-alert.impact-high { border-left-color: var(--red); }
+.wiki-alert.impact-medium { border-left-color: var(--yellow); }
+.wiki-alert.impact-undetermined { border-left-color: var(--accent); }
+.wiki-alert h3 { margin: 0; font-size: 1rem; }
+.wiki-alert p { max-width: var(--measure); margin: var(--space-xs) 0; }
+.wiki-checks { margin-block: var(--space-xs); }
+.wiki-checks ul, .wiki-confusions ul { max-width: var(--measure); margin: var(--space-2xs) 0; padding-left: var(--space-lg); }
+
+/* ── 설명 항목: 제목 · 본문 · 근거 · 버튼 줄. 항목 사이는 위쪽 줄 ── */
+.wiki-item { padding-block: var(--space-lg); border-top: var(--rule-hair) solid var(--border); }
+.wiki-item:last-of-type { border-bottom: var(--rule-hair) solid var(--border); }
+.wiki-item > .concept-head h3 { margin: 0; font-size: var(--text-lg); }
+.wiki-item section { margin-top: var(--space-md); }
+.wiki-item h4 { margin: 0 0 var(--space-2xs); color: var(--muted); font-size: var(--font-small); font-weight: 600; }
+.wiki-item ul { max-width: var(--measure); margin: var(--space-2xs) 0; padding-left: var(--space-lg); }
+.wiki-item > .concept-why { font-size: 1rem; color: var(--text); }
+.wiki-explain { max-width: var(--measure); }
+.wiki-explain-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); }
+.wiki-explain-head .pill { margin-left: 0; }
+.concept-exp { max-width: var(--measure); margin: var(--space-xs) 0; line-height: var(--read-line-height); }
+.concept-example { max-width: var(--measure); margin-top: var(--space-xs); font-size: var(--font-small); }
+.concept-links { display: flex; flex-wrap: wrap; gap: var(--space-3xs) var(--space-md); margin-top: var(--space-xs); }
+.wiki-glossary { max-width: var(--measure); margin: var(--space-sm) 0 0; font-size: var(--font-small); }
+.wiki-glossary > div { padding-block: var(--space-2xs); border-top: var(--rule-hair) solid var(--border); }
+.wiki-glossary dt { font-weight: 600; }
+.wiki-glossary dd { margin: 0; }
+.wiki-deep { max-width: var(--measure); margin-top: var(--space-xs); }
+.wiki-deep p { margin: var(--space-2xs) 0; }
+.wiki-prereqs li { padding-block: var(--space-3xs); }
+.wiki-prereqs .link { margin-left: var(--space-xs); }
+.wiki-related { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs) var(--space-sm); margin-top: var(--space-sm); }
+.understanding-check { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-top: var(--space-md); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--border); }
+.understanding-check > .small { margin-right: var(--space-2xs); color: var(--muted); }
+.wiki-deferred > ul { margin: var(--space-xs) 0; padding-left: var(--space-lg); }
+
+/* 근거가 붙은 사실: 종류 표시 + 문장, 줄마다 */
+.claims { margin: var(--space-2xs) 0; padding-left: 0; list-style: none; }
+.wiki-item .claims { padding-left: 0; }
+.claims > li { max-width: var(--measure); padding-block: var(--space-2xs); }
+.claims > li + li { border-top: var(--rule-hair) solid var(--border); }
+.claims .pill { margin-left: 0; margin-right: var(--space-2xs); }
+.claim-limits { margin-top: var(--space-3xs); }
+
+/* 확인 범위 (접어 둔 절) */
+.section-disclosure { margin-top: var(--space-xl); }
+.section-disclosure > summary { font-weight: 600; }
+.section-disclosure > .card { margin-top: var(--space-2xs); padding-top: 0; border-top: 0; }
+.section-disclosure ul { max-width: var(--measure); padding-left: var(--space-lg); }
+.wiki-coverage { display: grid; justify-items: start; gap: var(--space-2xs); }
+.wiki-coverage .pill { margin-left: 0; }
+
+/* ── 보안 점검 절 (지금은 SECURITY_REVIEW_VISIBLE=false 로 숨김) ── */
+.security-review { margin-top: var(--space-2xl); }
+.section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs); }
+.section-heading h2 { margin: 0; }
+.security-review > p { max-width: var(--measure); }
+.security-scope { max-width: var(--measure); margin: var(--space-sm) 0; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-well); background: var(--yellow-soft); }
+
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .understand { gap: var(--space-lg); }
+}
+@media (max-width: 1000px) {
+  .understand { grid-template-columns: minmax(0, 1fr); }
+  .understand-main { padding-bottom: var(--space-2xl); }
+}
+@media (max-width: 720px) {
+  .reading-path a + a::before { content: none; }
+  .turn-report { padding-left: var(--space-md); }
+  .turn-report > summary::before { left: calc(-1 * var(--space-md)); }
+  .agent-report { padding-inline: var(--space-sm); }
+}

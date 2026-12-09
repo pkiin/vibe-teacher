@@ -5,6 +5,7 @@ import { getToken, onUnauthorized, setToken } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useApi } from '../hooks/useApi';
 import { ko } from '../i18n/ko';
+import { adminSections, inAdminArea, inProjectsArea } from '../lib/admin-sections';
 import { ReaderLevelSetup } from './ReaderLevelPicker';
 import { SettingsPopover } from './SettingsPopover';
 import { NetworkActivity } from './NetworkActivity';
@@ -33,6 +34,26 @@ export function Layout({ children }: { children: ReactNode }) {
           <span className="brand-tagline">{ko.tagline}</span>
         </Link>
         <nav className="nav">
+          <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
+            {ko.start.nav}
+          </NavLink>
+          <NavLink to="/guide" className={({ isActive }) => (isActive ? 'active' : '')}>
+            {ko.nav.guide}
+          </NavLink>
+          <NavLink to="/accounts" className={() => (inProjectsArea(location.pathname) ? 'active' : '')}>
+            {ko.nav.accounts}
+          </NavLink>
+          <NavLink to="/knowledge" className={({ isActive }) => (isActive ? 'active' : '')}>
+            {ko.knowledge.nav}
+          </NavLink>
+          {/* 기록 올리기는 내 프로젝트 화면 안의 버튼, 관리 화면들은 관리자 탭 안에서 들어간다 */}
+          {adminSections(me).length > 0 && (
+            <NavLink to="/admin" className={() => (inAdminArea(location.pathname) ? 'active' : '')}>
+              {ko.nav.admin}
+            </NavLink>
+          )}
+        </nav>
+        <div className="topbar-tools">
           {readable.length > 1 && (
             <select className="account-select" value={currentAccountId} onChange={(e) => e.target.value && navigate(`/accounts/${e.target.value}`)} aria-label={ko.nav.accountSelect}>
               <option value="">{ko.nav.accountSelect}…</option>
@@ -43,33 +64,9 @@ export function Layout({ children }: { children: ReactNode }) {
               ))}
             </select>
           )}
-          <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
-            {ko.start.nav}
-          </NavLink>
-          <NavLink to="/guide" className={({ isActive }) => (isActive ? 'active' : '')}>
-            {ko.nav.guide}
-          </NavLink>
-          <NavLink to="/accounts" className={({ isActive }) => (isActive ? 'active' : '')}>
-            {ko.nav.accounts}
-          </NavLink>
-          <NavLink to="/knowledge" className={({ isActive }) => (isActive ? 'active' : '')}>
-            {ko.knowledge.nav}
-          </NavLink>
-          {me?.canUpload && (
-            <NavLink to="/upload" className={({ isActive }) => (isActive ? 'active' : '')}>
-              {ko.nav.upload}
-            </NavLink>
-          )}
-          {me?.canManageInstallation && (
-            <NavLink to="/sources" className={({ isActive }) => (isActive ? 'active' : '')}>
-              {ko.nav.sources}
-            </NavLink>
-          )}
-          {me?.mode === 'supabase' && isAdmin && <NavLink to="/members">{ko.members.nav}</NavLink>}
-          {me?.mode === 'supabase' && isAdmin && <NavLink to="/admin/usage">{ko.adminUsage.nav}</NavLink>}
           {me?.mode !== 'none' && me?.authenticated && (
             <span className="user-chip">
-              <span className="mono">{me.email ?? me.username}</span>
+              <span className="user-name">{me.email ?? me.username}</span>
               {isAdmin && <span className="pill pill-blue">{ko.login.admin}</span>}
               <button className="link" onClick={() => void logout().catch(() => {})}>
                 {ko.login.logout}
@@ -77,7 +74,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </span>
           )}
           <SettingsPopover />
-        </nav>
+        </div>
       </header>
       <NetworkActivity />
       {needToken && (
@@ -110,6 +107,8 @@ export interface Crumb {
 }
 
 export function Breadcrumb({ items }: { items: Crumb[] }) {
+  // 한 단계뿐이면 바로 아래 제목과 같은 말이라 그리지 않는다
+  if (items.length < 2) return null;
   return (
     <nav className="breadcrumb" aria-label="breadcrumb">
       {items.map((c, i) => (

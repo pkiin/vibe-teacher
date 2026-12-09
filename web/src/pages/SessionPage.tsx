@@ -58,7 +58,7 @@ export function SessionPage() {
     <div className="page">
       <Breadcrumb
         items={[
-          { label: ko.accounts.title, to: '/' },
+          { label: ko.accounts.title, to: '/accounts' },
           { label: account.data?.username ?? '…', to: s ? `/accounts/${s.accountId}` : undefined },
           { label: project.data?.name ?? '…', to: s ? `/projects/${s.projectId}` : undefined },
           { label: s?.title ?? '…', ...(tab === 'understand' ? { to: `/sessions/${enc}?tab=messages` } : {}) },
@@ -72,8 +72,8 @@ export function SessionPage() {
           <h1>
             {s.title} {s.isLive && <span className="pill pill-red">{ko.common.live}</span>}
           </h1>
-          <div className="session-meta muted small">
-            <span className="pill pill-outline">{ko.provider[s.provider] ?? s.provider}</span>
+          <div className="session-meta meta-line muted small">
+            <span>{ko.provider[s.provider] ?? s.provider}</span>
             <span>{fmtDate(s.startedAt)} ~ {fmtDate(s.endedAt)}</span>
             <span>({fmtDuration(s.startedAt, s.endedAt)})</span>
             <span>
@@ -86,10 +86,10 @@ export function SessionPage() {
             <span>{s.models.join(', ')}</span>
             {s.gitBranch && <span className="mono">{s.gitBranch}</span>}
           </div>
-          <div className="mono small muted">{s.uploaded ? ko.upload.sessionFile(s.filePath.split(/[\\/]/).pop() ?? '') : s.filePath}</div>
-          <div className="small">
-            <Link to={`/projects/${s.projectId}?tab=wiki`}>{ko.repo.sessionLink} →</Link>
-            {' · '}<Link to={`/knowledge?projectId=${encodeURIComponent(s.projectId)}`}>{ko.analysis.knowledgeLink} →</Link>
+          <div className="session-file mono small muted">{s.uploaded ? ko.upload.sessionFile(s.filePath.split(/[\\/]/).pop() ?? '') : s.filePath}</div>
+          <div className="session-links meta-line small">
+            <Link to={`/projects/${s.projectId}?tab=wiki`}>{ko.repo.sessionLink}</Link>
+            <Link to={`/knowledge?projectId=${encodeURIComponent(s.projectId)}`}>{ko.analysis.knowledgeLink}</Link>
           </div>
           <SessionFeatureLinks projectId={s.projectId} sessionKey={s.key} />
           {s.parseWarnings.length > 0 && (

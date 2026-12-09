@@ -155,7 +155,7 @@ function ExplainView({ data }: { data: UnderstandData }) {
         )}
         {hit?.llm && (
           <div className="small">
-            <span className="pill pill-yellow">{ko.help.aiNote}</span> {hit.llm.explanation}
+            <span className="pill pill-gray">{ko.help.aiNote}</span> {hit.llm.explanation}
             {hit.llm.example && <div className="muted">{hit.llm.example}</div>}
           </div>
         )}
@@ -201,7 +201,7 @@ function ExplainView({ data }: { data: UnderstandData }) {
         </div>
         {narrative && (
           <div className="wiki-narrative small">
-            <span className="pill pill-yellow">{ko.wikiAi.narrativeBadge}</span> <InlineText text={narrative.text} />
+            <span className="pill pill-gray">{ko.wikiAi.narrativeBadge}</span> <InlineText text={narrative.text} />
           </div>
         )}
         <div className="small help-related">
@@ -300,7 +300,7 @@ function AnswerView({ m, data, onFollowUp, disabled }: { m: HelpMessage; data: U
           {n}
         </div>
       ))}
-      {!!m.memories?.length && <details className="evidence small"><summary>{ko.help.recalled} ({m.memories.length})</summary><ul>{m.memories.map((memory) => <li key={memory.id}><time dateTime={memory.at}>{new Date(memory.at).toLocaleDateString('ko-KR')}</time> · {memory.text}{memory.sessionKey && <> · <a href={`/sessions/${encodeURIComponent(memory.sessionKey)}?tab=understand`}>{ko.memory.source}</a></>}</li>)}</ul></details>}
+      {!!m.memories?.length && <details className="evidence small"><summary>{ko.help.recalled} ({m.memories.length})</summary><ul>{m.memories.map((memory) => <li key={memory.id} className="meta-line"><time dateTime={memory.at}>{new Date(memory.at).toLocaleDateString('ko-KR')}</time><span>{memory.text}</span>{memory.sessionKey && <a href={`/sessions/${encodeURIComponent(memory.sessionKey)}?tab=understand`}>{ko.memory.source}</a>}</li>)}</ul></details>}
       <p>
         <InlineText text={a.answer} />
       </p>
@@ -345,13 +345,17 @@ function AnswerView({ m, data, onFollowUp, disabled }: { m: HelpMessage; data: U
         </div>
       )}
       {a.followUps.length > 0 && (
-        <div className="small help-related">
-          {ko.help.followUps}:{' '}
-          {a.followUps.map((q) => (
-            <button key={q} type="button" disabled={disabled} className="pill pill-outline focus-chip" onClick={() => onFollowUp(q)}>
-              {q}
-            </button>
-          ))}
+        <div className="small help-follow-ups">
+          {ko.help.followUps}:
+          <ul className="question-example-list">
+            {a.followUps.map((q) => (
+              <li key={q}>
+                <button type="button" disabled={disabled} className="link question-example" onClick={() => onFollowUp(q)}>
+                  {q}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       <button className="link small" onClick={() => f.show(m.focus, 'explain')}>
@@ -513,7 +517,7 @@ export function HelpPanel({ data }: { data: UnderstandData }) {
     <aside className={`help-panel ${f.drawerOpen ? 'open' : ''}`} aria-label={ko.help.title}>
       <div className="help-head">
         <button type="button" className="help-toggle" onClick={() => f.setDrawerOpen(!f.drawerOpen)} aria-expanded={f.drawerOpen}>
-          <strong>{ko.help.title}</strong> · <span className="small">{ko.help.focusKind[f.focus.kind]}: {label}</span>
+          <strong>{ko.help.title}</strong><span className="small muted help-focus">{ko.help.focusKind[f.focus.kind]}: {label}</span>
         </button>
         {f.focus.kind !== 'session' && (
           <button type="button" className="link small" onClick={() => f.show({ kind: 'session' }, f.tab)}>

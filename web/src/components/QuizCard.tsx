@@ -125,7 +125,7 @@ export function QuizCard({
           return (
             <label key={o.id} className={`quiz-option ${!result && isMine ? 'is-selected' : ''} ${result && isAnswer ? 'is-answer' : ''} ${result && isMine && !isAnswer ? 'is-wrong' : ''}`}>
               <input type="radio" name={name} value={o.id} checked={isMine} onChange={() => setSelected(o.id)} />
-              <span>{o.text}</span>
+              <span className="quiz-option-text">{o.text}</span>
               {result && isAnswer && <span className="pill pill-green">{ko.quiz.answerMark}</span>}
               {result && isMine && <span className="pill pill-outline">{ko.quiz.mineMark}</span>}
             </label>
@@ -162,8 +162,8 @@ export function QuizCard({
       {error && start && <ErrorBox error={error} />}
       {result && (
         <div className="quiz-result" aria-live="polite">
-          <div>
-            <strong>{result.grade === 'correct' ? ko.quiz.correct : result.grade === 'incorrect' ? ko.quiz.incorrect : ko.quiz.unscorable}</strong>{' '}
+          <div className="meta-line">
+            <strong className={`quiz-grade-${result.grade}`}>{result.grade === 'correct' ? ko.quiz.correct : result.grade === 'incorrect' ? ko.quiz.incorrect : ko.quiz.unscorable}</strong>
             {/* 맞힌 응답만 어디에 기록됐는지 보여 준다. 틀린 응답은 원장에만 남긴다 */}
             {result.grade === 'correct' && <span className={`pill ${result.counted ? 'pill-green' : 'pill-gray'}`}>{result.counted ? ko.quiz.counted : ko.quiz.practice}</span>}
           </div>
