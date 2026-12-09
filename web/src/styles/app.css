@@ -120,6 +120,8 @@
 html, body { margin: 0; padding: 0; overflow-x: clip; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: var(--ui-font-size); line-height: var(--read-line-height); }
 html { scroll-padding-top: calc(var(--topbar-height) + var(--space-xl)); scrollbar-color: var(--control-border) transparent; }
 body { overflow-wrap: anywhere; word-break: keep-all; caret-color: var(--accent); }
+/* hidden 속성은 클래스의 display 보다 우선한다 (한 번에 한 절만 보여 주는 화면) */
+[hidden] { display: none !important; }
 ::selection { background: var(--accent-soft); color: var(--text); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 main:focus { outline: none; }

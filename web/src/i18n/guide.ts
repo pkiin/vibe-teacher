@@ -341,7 +341,7 @@ export const guideSections: GuideSection[] = [
       {
         title: '문서를 읽는 순서',
         items: [
-          { name: `${ko.reading.path} (1~4)`, what: `문서 맨 위의 번호 목차예요. ${[ko.reading.summary, ko.reading.wiki, ko.reading.concepts, ko.reading.knowledge].join(' → ')} 순서이고, 누르면 그 절로 이동해요.` },
+          { name: `${ko.reading.path} (1~4)`, what: `문서 맨 위의 번호 목차예요. ${[ko.reading.summary, ko.reading.wiki, ko.reading.concepts, ko.reading.knowledge].join(' → ')} 순서예요. 한 번에 한 부분만 보여 주고, 번호를 누르거나 맨 아래 ‘다음’ 버튼으로 넘어가요. 작업 설명은 첫 항목만 펼쳐 두고 나머지는 제목을 눌러 펼쳐요. 근거와 확인해 볼 것은 항목 아래 ‘근거 … 보기’를 눌러 봐요.` },
           { name: ko.understand.summary, what: `요청한 작업과 결과를 짧게 요약하고, 목표 달성 정도(${Object.values(ko.enrich.outcome).join('·')}), ${ko.enrich.features}, ${ko.enrich.nextSteps}을 보여 줘요.`, tip: `‘${ko.enrich.nextSteps}’은 다음 대화의 첫 요청으로 쓰기 좋아요.` },
           { name: ko.understand.wiki, what: `이번 작업에서 바뀐 것과 그 이유를 설명 카드로 정리해요. ‘${ko.wiki.alerts}’, ‘${ko.wiki.items}’, ‘${ko.wiki.deferred}’ 순서로 이어져요.` },
           { name: ko.wiki.alerts, what: '위험하거나 꼭 확인해야 할 항목이에요. 내 이해 수준과 관계없이 모든 사람에게 똑같이 보여요.', tip: '이 부분은 건너뛰지 말고 꼭 읽어 보세요.' },

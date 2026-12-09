@@ -93,7 +93,9 @@ export function SessionUnderstand({ sessionKey, projectId, onJump }: { sessionKe
   const data: UnderstandData = { projectId, sessionKey, wiki, built: built.data, concepts: concepts ?? [], catalog, profile, learner, enrichment, onJump };
   const covered = useMemo(() => new Set(wiki?.snapshot.items.flatMap((i) => i.conceptIds) ?? []), [wiki]);
   // 비동기로 문서가 도착한 뒤에도 링크가 가리킨 절·개념으로 이동한다.
+  // 문서는 요약 · 작업 이해하기 · 개념 · 내 지식 중 한 부분씩 보여 준다. 링크가 가리킨 곳이 다른 부분에 있으면 그 부분을 먼저 연다.
   const { hash } = useLocation();
+  const [part, setPart] = useState<Part>('summary');
   const scrolled = useRef('');
   useEffect(() => {
     if (!hash) { scrolled.current = ''; return; }
@@ -103,18 +105,25 @@ export function SessionUnderstand({ sessionKey, projectId, onJump }: { sessionKe
     try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
     const target = document.getElementById(id) ?? (id.startsWith('concept-') ? document.getElementById('concepts') : null);
     if (!target) return;
+    const owner = target.closest<HTMLElement>('[data-part]')?.dataset.part as Part | undefined;
+    if (owner && owner !== part) { setPart(owner); return; }
     target.scrollIntoView({ block: 'start', behavior: 'auto' });
     scrolled.current = hash;
-  }, [hash, wiki, concepts, conceptsErr, wikiState, enrichmentReady]);
+  }, [hash, wiki, concepts, conceptsErr, wikiState, enrichmentReady, part]);
+  const index = PARTS.indexOf(part);
+  const go = (next: Part) => {
+    setPart(next);
+    document.getElementById('reading-path')?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  };
 
   return (
     <FocusProvider>
       <OpenAskFromUrl />
       <div className="understand">
         <div className="understand-main">
-          <nav className="reading-path" aria-label={ko.reading.path}>
-            {(['summary', 'wiki', 'concepts', 'knowledge', 'security'] as const).filter((key) => key !== 'security' || SECURITY_REVIEW_VISIBLE).map((key, index) => (
-              <a key={key} href={`#${key}`}><span aria-hidden="true">{index + 1}</span>{ko.reading[key]}</a>
+          <nav className="reading-path" id="reading-path" aria-label={ko.reading.path}>
+            {PARTS.map((key, i) => (
+              <a key={key} href={`#${key}`} aria-current={part === key ? 'step' : undefined} className={i < index ? 'is-passed' : undefined} onClick={(e) => { e.preventDefault(); go(key); }}><span aria-hidden="true">{i + 1}</span>{ko.reading[key]}</a>
             ))}
           </nav>
           <UnifiedAiPanel
@@ -133,41 +142,60 @@ export function SessionUnderstand({ sessionKey, projectId, onJump }: { sessionKe
             onWikiWriting={setAiWriting}
           />
 
+          <div data-part="summary" hidden={part !== 'summary'}>
           <section className="card" id="summary">
             <h3 className="section-title">{ko.understand.summary}</h3>
             <SessionSummaryCard enrichment={enrichment} />
           </section>
+          </div>
 
+          <div data-part="wiki" hidden={part !== 'wiki'}>
           <h2 id="wiki">{ko.understand.wiki}</h2>
           {wikiState === 'loading' && <Loading />}
           {wikiState === 'error' && wikiErr && <ErrorBox error={wikiErr} onRetry={() => loadWiki()} />}
           {(wikiState === 'missing' || wikiState === 'ready') && <WikiHeader wiki={wiki} />}
           {wiki && <WikiBody wiki={wiki} profile={profile} learner={learner} projectId={projectId} sessionKey={sessionKey} onJump={onJump} aiWriting={aiWriting} />}
+          {wiki && (
+            <details className="section-disclosure">
+              <summary>{ko.wiki.coverage}</summary>
+              <WikiCoverage wiki={wiki} />
+            </details>
+          )}
+          </div>
 
+          <div data-part="concepts" hidden={part !== 'concepts'}>
           <h2 id="concepts">{ko.understand.concepts}</h2>
           {!enrichment && <div className="small muted">{ko.concepts.ruleBasedOnly}</div>}
           {concepts === null && !conceptsErr && <Loading />}
           {conceptsErr && <ErrorBox error={conceptsErr} onRetry={loadConcepts} />}
           {concepts && <ConceptList concepts={concepts} onJump={onJump} coveredIds={covered} />}
+          </div>
 
-          {wiki && (
-            <>
-              <details className="section-disclosure">
-                <summary>{ko.wiki.coverage}</summary>
-                <WikiCoverage wiki={wiki} />
-              </details>
-            </>
-          )}
+          <div data-part="knowledge" hidden={part !== 'knowledge'}>
           <h2 id="knowledge">{ko.knowledge.sessionTitle}</h2>
           <KnowledgeList sessionKey={sessionKey} onProfile={onProfile} refreshKey={`${profile?.revision}|${profile?.activityRevision}|${wiki?.ai?.createdAt}|${enrichment?.createdAt}`} showMeta={false} />
 
-          {SECURITY_REVIEW_VISIBLE && <SecurityReview wiki={wiki} onJump={onJump} />}
+          </div>
+
+          {SECURITY_REVIEW_VISIBLE && (
+            <div data-part="security" hidden={part !== 'security'}>
+              <SecurityReview wiki={wiki} onJump={onJump} />
+            </div>
+          )}
+
+          <nav className="reading-next" aria-label={ko.reading.path}>
+            {index > 0 && <button type="button" className="btn" onClick={() => go(PARTS[index - 1]!)}>{ko.reading.prev(ko.reading[PARTS[index - 1]!])}</button>}
+            {index < PARTS.length - 1 && <button type="button" className="btn btn-primary" onClick={() => go(PARTS[index + 1]!)}>{ko.reading.next(ko.reading[PARTS[index + 1]!])}</button>}
+          </nav>
         </div>
         <HelpPanel data={data} />
       </div>
     </FocusProvider>
   );
 }
+
+type Part = 'summary' | 'wiki' | 'concepts' | 'knowledge' | 'security';
+const PARTS: Part[] = (['summary', 'wiki', 'concepts', 'knowledge', 'security'] as const).filter((key) => key !== 'security' || SECURITY_REVIEW_VISIBLE);
 
 /** ?ask=<개념 ID> 로 열면 도움 패널을 그 개념의 질문 탭으로 연다 (내 지식·프로젝트 화면의 "질문하기") */
 function OpenAskFromUrl() {

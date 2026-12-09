@@ -81,9 +81,9 @@ export function WikiBody({ wiki, profile, learner, projectId, sessionKey, onJump
   const items = new Map(snapshot.items.map((i) => [i.id, i]));
   // 보안·데이터 항목은 보안 점검 절(SecurityReview)에서 예산과 관계없이 모두 보여 준다. 그 절은 지금 숨겨 두었다 (SECURITY_REVIEW_VISIBLE).
   const alerts = snapshot.findings.filter((f) => plan.commonAlertIds.includes(f.id) && f.category !== 'security' && f.category !== 'data');
-  const card = (id: string, bundle: (typeof plan.bundles)[number] | null) => {
+  const card = (id: string, bundle: (typeof plan.bundles)[number] | null, open = true) => {
     const item = items.get(id);
-    return item ? <WikiItemCard key={item.id} item={item} bundle={bundle} wiki={wiki} profile={profile} learner={learner} projectId={projectId} sessionKey={sessionKey} onJump={onJump} aiWriting={aiWriting} /> : null;
+    return item ? <WikiItemCard key={item.id} item={item} bundle={bundle} wiki={wiki} profile={profile} learner={learner} projectId={projectId} sessionKey={sessionKey} onJump={onJump} aiWriting={aiWriting} defaultOpen={open} /> : null;
   };
   return (
     <>
@@ -93,7 +93,7 @@ export function WikiBody({ wiki, profile, learner, projectId, sessionKey, onJump
       {alerts.length ? alerts.map((f) => <WikiAlertCard key={f.id} finding={f} snapshot={snapshot} onJump={onJump} />) : null}
 
       <h3>{ko.wiki.items}</h3>
-      {plan.bundles.map((b) => card(b.itemId, b))}
+      {plan.bundles.map((b, i) => card(b.itemId, b, i === 0))}
       {plan.deferred.length > 0 && (
         <div className="card wiki-deferred">
           <div className="concept-head">

@@ -44,6 +44,8 @@ export const ko = {
     tip: '이렇게 써 보세요',
     faqTitle: '자주 묻는 질문',
     open: '바로 가기',
+    flowShort: '처음 순서',
+    next: (title: string) => `다음: ${title}`,
   },
   cloudLogin: {
     title: '지금의 출발점에서, 만들고 이해하기',
@@ -343,6 +345,7 @@ export const ko = {
     facts: '이 기록에서 나온 근거',
     unverified: '더 확인할 것',
     actions: '확인해 볼 것',
+    details: (facts: number, checks: number) => `근거 ${facts}개${checks ? `와 확인해 볼 것 ${checks}개` : ''} 보기`,
     checks: '확인 방법',
     prerequisites: '먼저 이해하면 좋은 개념',
     prerequisiteUnmet: (names: string) => `분량 제한으로 넣지 못한 먼저 알아 둘 개념: ${names}`,
@@ -657,6 +660,8 @@ export const ko = {
     concepts: '개념 알아보기',
     knowledge: '내 지식',
     evidence: (n: number) => `어디서 확인했나요? 근거 ${n}개`,
+    next: (label: string) => `다음: ${label}`,
+    prev: (label: string) => `이전: ${label}`,
   },
   security: {
     title: '보안 및 취약점 점검',

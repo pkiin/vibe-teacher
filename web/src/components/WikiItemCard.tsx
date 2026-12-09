@@ -67,6 +67,7 @@ export function WikiItemCard({
   sessionKey,
   onJump,
   aiWriting = false,
+  defaultOpen = true,
 }: {
   item: KnowledgeItem;
   bundle: RenderBundle | null;
@@ -77,6 +78,8 @@ export function WikiItemCard({
   sessionKey: string;
   onJump?: (i: number) => void;
   aiWriting?: boolean;
+  /** 처음에 펼쳐 둘지 (작업 설명은 첫 항목만 펼치고 나머지는 제목만 보인다) */
+  defaultOpen?: boolean;
 }) {
   const planned = bundle?.depth ?? 'D1';
   const [depth, setDepth] = useState<ExplanationDepth>(planned);
@@ -126,7 +129,8 @@ export function WikiItemCard({
 
   return (
     <article className="wiki-item" id={`item-${item.id}`}>
-      <div className="concept-head">
+      <details className="wiki-item-fold" open={defaultOpen}>
+      <summary className="concept-head">
         <h3>{item.title}</h3>
         <span className="pill pill-gray">{ko.wiki.relevance[item.relevance]}</span>
         {item.origin === 'llm' && <span className="pill pill-gray">{ko.wikiAi.itemBadge}</span>}
@@ -135,7 +139,7 @@ export function WikiItemCard({
             {f.title}
           </a>
         ))}
-      </div>
+      </summary>
       {/* 저장된 AI 설명을 보여 주고, 생성 중에는 진행 상태를 표시한다 */}
       {!narrative && aiWriting && <div className="concept-why muted knowledge-reason-pending">{ko.wikiAi.writing}</div>}
       {!narrative && !aiWriting && item.why && (
@@ -275,6 +279,9 @@ export function WikiItemCard({
         </div>
       )}
 
+      {/* 근거와 확인할 것은 길어서 접어 둔다. 설명(이 프로젝트에서는 · 개념 설명)을 먼저 읽게 한다 */}
+      <details className="wiki-details">
+        <summary>{ko.wiki.details(item.claimIds.length, item.actions.length + item.unverified.length)}</summary>
       <section>
         <h4>{ko.wiki.facts}</h4>
         <ClaimList claimIds={item.claimIds} snapshot={wiki.snapshot} onJump={onJump} />
@@ -299,6 +306,7 @@ export function WikiItemCard({
           </ul>
         </section>
       )}
+      </details>
 
       {primary && primaryId && !later && !quiz && !check && (
         <div className="understanding-check">
@@ -327,6 +335,7 @@ export function WikiItemCard({
       )}
       {check && primaryId && <QuizCard sessionKey={sessionKey} target={{ conceptId: primaryId }} learner={learner} explanationSeen purpose="self_check" onClose={() => setCheck(false)} />}
       {quiz && primaryId && <QuizCard sessionKey={sessionKey} target={{ conceptId: primaryId }} learner={learner} explanationSeen onClose={() => setQuiz(false)} />}
+      </details>
     </article>
   );
 }

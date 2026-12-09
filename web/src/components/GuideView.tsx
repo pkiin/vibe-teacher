@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { RepoSource } from '@vibe-teacher/shared';
 import { ko } from '../i18n/ko';
@@ -62,10 +62,45 @@ export function GuideView({ idPrefix, steps, sections: all, faq, placeholder, so
   const [query, setQuery] = useState('');
   const sections = filterGuide(all, query);
   const searching = query.trim().length > 0;
+  // 한 번에 한 절만 보여 준다 (찾는 중에는 맞는 항목을 모두). 왼쪽 목차에서 고르고, 주소의 #절 로 열어도 그 절이 보인다.
+  const pages = [
+    ...(steps.length > 0 ? [{ id: 'flow', title: t.flowShort }] : []),
+    ...all.map((s) => ({ id: s.id, title: s.title })),
+    ...(faq.length > 0 ? [{ id: 'faq', title: t.faqTitle }] : []),
+  ];
+  const [page, setPage] = useState(pages[0]?.id ?? '');
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const hit = pages.find((p) => `${idPrefix}-${p.id}` === id || (p.id === 'flow' && id === `${idPrefix}-flow-title`));
+    if (hit) setPage(hit.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idPrefix]);
+  const shown = (id: string) => searching || page === id;
+  const at = pages.findIndex((p) => p.id === page);
+  const next = !searching && at >= 0 ? pages[at + 1] : undefined;
+  const open = (id: string) => {
+    setPage(id);
+    document.getElementById(`${idPrefix}-top`)?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  };
   return (
-    <div className="guide-view">
+    <div className="guide-view" id={`${idPrefix}-top`}>
+      <div className="guide-search" role="search">
+        <label htmlFor={`${idPrefix}-search`}>{t.search}</label>
+        <input id={`${idPrefix}-search`} type="search" value={query} maxLength={100} placeholder={placeholder} onChange={(e) => setQuery(e.target.value)} />
+        {searching && <span className="small muted" role="status">{sections.length ? t.found(count(sections)) : t.notFound}</span>}
+      </div>
+
+      <div className={searching ? 'guide-layout is-searching' : 'guide-layout'}>
+      {!searching && (
+        <nav className="guide-toc" aria-label={t.contents}>
+          {pages.map((p) => (
+            <a key={p.id} href={`#${idPrefix}-${p.id}`} aria-current={page === p.id ? 'page' : undefined} onClick={(e) => { e.preventDefault(); open(p.id); }}>{p.title}</a>
+          ))}
+        </nav>
+      )}
+      <div className="guide-pages">
       {!searching && steps.length > 0 && (
-        <section className="card guide-flow" aria-labelledby={`${idPrefix}-flow-title`}>
+        <section className="card guide-flow" id={`${idPrefix}-flow`} hidden={!shown('flow')} aria-labelledby={`${idPrefix}-flow-title`}>
           <h2 id={`${idPrefix}-flow-title`}>{t.flowTitle}</h2>
           <ol>
             {steps.map((step, i) => (
@@ -80,21 +115,8 @@ export function GuideView({ idPrefix, steps, sections: all, faq, placeholder, so
         </section>
       )}
 
-      <div className="guide-search" role="search">
-        <label htmlFor={`${idPrefix}-search`}>{t.search}</label>
-        <input id={`${idPrefix}-search`} type="search" value={query} maxLength={100} placeholder={placeholder} onChange={(e) => setQuery(e.target.value)} />
-        {searching && <span className="small muted" role="status">{sections.length ? t.found(count(sections)) : t.notFound}</span>}
-      </div>
-
-      {sections.length > 0 && (
-        <nav className="repo-toc small" aria-label={t.contents}>
-          {sections.map((s) => <a key={s.id} href={`#${idPrefix}-${s.id}`}>{s.title}</a>)}
-          {!searching && faq.length > 0 && <a href={`#${idPrefix}-faq`}>{t.faqTitle}</a>}
-        </nav>
-      )}
-
       {sections.map((section) => (
-        <section key={section.id} className="card guide-section" id={`${idPrefix}-${section.id}`}>
+        <section key={section.id} className="card guide-section" id={`${idPrefix}-${section.id}`} hidden={!shown(section.id)}>
           <h2>{section.title}</h2>
           {section.where && <p className="guide-where"><span className="pill pill-blue">{t.where}</span> {section.where}</p>}
           {section.intro && <p>{section.intro}</p>}
@@ -108,7 +130,7 @@ export function GuideView({ idPrefix, steps, sections: all, faq, placeholder, so
       ))}
 
       {!searching && faq.length > 0 && (
-        <section className="card guide-section" id={`${idPrefix}-faq`}>
+        <section className="card guide-section" id={`${idPrefix}-faq`} hidden={!shown('faq')}>
           <h2>{t.faqTitle}</h2>
           {faq.map((f, i) => (
             <details key={`${i}-${f.q}`} className="guide-faq">
@@ -119,6 +141,13 @@ export function GuideView({ idPrefix, steps, sections: all, faq, placeholder, so
           ))}
         </section>
       )}
+      {next && (
+        <div className="guide-next">
+          <button type="button" className="btn" onClick={() => open(next.id)}>{t.next(next.title)}</button>
+        </div>
+      )}
+      </div>
+      </div>
     </div>
   );
 }

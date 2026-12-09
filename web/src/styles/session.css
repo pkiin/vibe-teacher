@@ -97,6 +97,24 @@
 .reading-path a:hover span { border-color: var(--accent); color: var(--accent); }
 .reading-path a + a::before { content: ""; position: absolute; right: calc(100% + var(--space-2xs)); top: 50%; width: var(--space-md); height: var(--rule-hair); background: var(--border); }
 
+/* 지금 보는 부분: 시작 화면 눈금처럼 네모를 채우고, 지나온 부분은 테두리만 accent */
+.reading-path a[aria-current="step"] { color: var(--text); font-weight: 600; }
+.reading-path a[aria-current="step"] span { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.reading-path a.is-passed span { border-color: var(--accent); color: var(--accent); }
+.reading-next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-xl); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--border); }
+.reading-next .btn-primary { margin-left: auto; }
+.wiki-details { margin-top: var(--space-md); }
+/* 작업 설명 항목은 제목 줄을 눌러 펼친다 */
+.wiki-item-fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-sm); cursor: pointer; list-style: none; }
+.wiki-item-fold > summary::-webkit-details-marker { display: none; }
+.wiki-item-fold > summary::before { content: "▸"; color: var(--muted); }
+.wiki-item-fold[open] > summary::before { content: "▾"; }
+.wiki-item-fold > summary h3 { margin: 0; font-size: var(--text-lg); }
+.wiki-item-fold > summary:hover h3 { color: var(--accent); }
+.wiki-item-fold > summary:focus-visible { border-radius: var(--radius-control); }
+.wiki-details > summary { color: var(--accent); font-size: var(--font-small); }
+.wiki-details[open] > summary { margin-bottom: var(--space-2xs); }
+
 /* 분석 시작 구역 */
 .wiki-ai { margin-top: 0; padding-top: var(--space-md); }
 .wiki-ai > .concept-head { align-items: center; }
